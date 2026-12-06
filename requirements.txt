@@ -1,0 +1,3 @@
+# Core checker is dependency-free; these are for the web app only.
+fastapi>=0.110
+uvicorn>=0.29
