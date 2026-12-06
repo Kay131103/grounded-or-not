@@ -22,6 +22,7 @@ VERBS = {
     "last": ("lasts", "lasted"), "expire": ("expires", "expired"),
     "pay": ("pays", "paid"), "return": ("returns", "returned"),
     "upload": ("uploads", "uploaded"), "download": ("downloads", "downloaded"),
+    "inspect": ("inspects", "inspected"), "present": ("presents", "presented"),
 }
 PRESENT = {form: lemma for lemma, (third, _) in VERBS.items() for form in (lemma, third)}
 PARTICIPLES = {past: lemma for lemma, (_, past) in VERBS.items()}
@@ -37,7 +38,7 @@ PASSIVE = re.compile(
     rf"(?:is|are) (?P<neg2>not )?)(?P<verb>{PAST_PATTERN})"
     r"(?: by (?P<actor>.+))?"
 )
-SCOPE = re.compile(r"\b(?:and|or|if|unless|after|before|only|never|all|some|either|neither|together|then)\b")
+SCOPE = re.compile(r"\b(?:and|or|if|when|unless|after|before|only|never|all|some|either|neither|together|then)\b")
 
 
 def noun(text: str) -> tuple[str, bool]:
@@ -131,7 +132,7 @@ def conjunction_parts(text: str) -> list[str]:
     constructions, where conjunction scope can change the meaning.
     """
     if " and " not in text or re.search(
-        r"\b(?:not|if|unless|after|before|only|never|all|some|either|neither|or|together|then)\b", text
+        r"\b(?:not|if|when|unless|after|before|only|never|all|some|either|neither|or|together|then)\b", text
     ):
         return [text]
     parts = text.split(" and ")

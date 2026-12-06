@@ -1,0 +1,14 @@
+[
+  {"id":"loan_duration","domain":"equipment_loans","answer":"Loans last 7 days.","expected":"supported"},
+  {"id":"changed_duration","domain":"equipment_loans","answer":"Loans last 14 days.","expected":"contradicted"},
+  {"id":"identification_paraphrase","domain":"equipment_loans","answer":"Borrowers must show photo ID when collecting equipment.","expected":"supported"},
+  {"id":"renewal_negation","domain":"equipment_loans","answer":"Laptops can be renewed.","expected":"contradicted"},
+  {"id":"missing_reservation_condition","domain":"equipment_loans","answer":"Borrowers can renew cameras once.","expected":"not_supported"},
+  {"id":"changed_fee","domain":"equipment_loans","answer":"Late returns incur a fee of 10 dollars per day.","expected":"contradicted"},
+  {"id":"changed_retention","domain":"equipment_loans","answer":"The library deletes loan records 60 days after return.","expected":"contradicted"},
+  {"id":"inspection_exact","domain":"equipment_loans","answer":"Staff inspect devices before checkout.","expected":"supported"},
+  {"id":"inspection_passive","domain":"equipment_loans","answer":"Devices are inspected by staff before checkout.","expected":"supported"},
+  {"id":"invented_service","domain":"equipment_loans","answer":"Home delivery is available.","expected":"not_supported"},
+  {"id":"damage_reporting","domain":"equipment_loans","answer":"Damaged equipment must be reported within 24 hours.","expected":"supported"},
+  {"id":"conditional_renewal","domain":"equipment_loans","answer":"Borrowers can renew cameras once if nobody has reserved them.","expected":"supported"}
+]

@@ -17,6 +17,57 @@ class CheckerTests(unittest.TestCase):
     def verdict(self, reference, answer):
         return check_answer(reference, answer)[0]["verdict"]
 
+    def test_currency_amounts_preserve_currency_and_rate(self):
+        cases = [
+            ("The fee is 5 dollars per day.", "The fee is $5 per day.", "supported"),
+            ("The fee is 5 dollars per day.", "The fee is 10 dollars per day.", "contradicted"),
+            ("The fee is 5.50 euros.", "The fee is €5.50.", "supported"),
+            ("The fee is 5.50 euros.", "The fee is €5.05.", "contradicted"),
+            ("The fee is 5 dollars.", "The fee is 5 euros.", "uncertain"),
+            ("The fee is $5.", "The fee is 5 USD.", "uncertain"),
+            ("The fee is 5 dollars per day.", "The fee is 5 dollars per week.", "uncertain"),
+            ("The fee is $1,000.", "The fee is $1,500.", "uncertain"),
+            ("The fee is five pounds.", "The fee is £5.", "supported"),
+            ("The fee is 50 rupees.", "The fee is ₹50.", "supported"),
+        ]
+        for reference, answer, expected in cases:
+            with self.subTest(answer=answer):
+                self.assertEqual(self.verdict(reference, answer), expected)
+
+    def test_identification_paraphrase_keeps_required_details(self):
+        reference = "Borrowers must present photo identification at collection."
+        self.assertEqual(self.verdict(reference, "Borrowers must show photo ID when collecting equipment."), "supported")
+        for answer in ["Borrowers must show identification when collecting equipment.",
+                       "Borrowers can show photo ID when collecting equipment.",
+                       "Borrowers must show photo ID after collection.",
+                       "Borrowers must show photo ID."]:
+            with self.subTest(answer=answer):
+                self.assertNotEqual(self.verdict(reference, answer), "supported")
+
+    def test_inspection_roles_conditions_and_negation(self):
+        reference = "Staff inspect devices before checkout."
+        self.assertEqual(self.verdict(reference, "Devices are inspected by staff before checkout."), "supported")
+        self.assertEqual(self.verdict(reference, "Devices are not inspected by staff before checkout."), "contradicted")
+        for answer in ["Devices inspect staff before checkout.", "Devices are inspected by borrowers before checkout.",
+                       "Devices are inspected by staff after checkout.", "Devices are inspected by staff."]:
+            with self.subTest(answer=answer):
+                self.assertEqual(self.verdict(reference, answer), "not_supported")
+
+    def test_equipment_policy_regressions(self):
+        folder = ROOT / "examples/equipment-loans"
+        reference = (folder / "policy.txt").read_text(encoding="utf-8")
+        for case in json.loads((folder / "expected.json").read_text(encoding="utf-8")):
+            with self.subTest(case=case["id"]):
+                self.assertEqual(self.verdict(reference, case["answer"]), case["expected"])
+
+    def test_evaluation_cli_shared_reference(self):
+        result = subprocess.run([sys.executable, "-m", "grounded.evaluate", "--cases",
+                                 "examples/equipment-loans/expected.json", "--reference",
+                                 "examples/equipment-loans/policy.txt"], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual((report["cases"], report["correct"]), (12, 12))
+
     def test_required_examples(self):
         cases = {"supported": ["supported"] * 3, "unsupported": ["not_supported"] * 2,
                  "mixed": ["supported", "uncertain", "contradicted", "not_supported"]}

@@ -1,0 +1,8 @@
+Loans last 7 days.
+Borrowers must present photo identification at collection.
+Laptops cannot be renewed.
+Borrowers can renew cameras once if nobody has reserved them.
+Late returns incur a fee of 5 dollars per day.
+The library deletes loan records 30 days after return.
+Staff inspect devices before checkout.
+Damaged equipment must be reported within 24 hours.

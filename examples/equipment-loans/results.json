@@ -1,0 +1,141 @@
+[
+  {
+    "claim": "Loans last 7 days.",
+    "verdict": "supported",
+    "reason_code": "equivalent_statement",
+    "reason": "All words, quantities, and conditions match after documented normalization.",
+    "evidence": [
+      {
+        "text": "Loans last 7 days.",
+        "statement": 1
+      }
+    ]
+  },
+  {
+    "claim": "Loans last 14 days.",
+    "verdict": "contradicted",
+    "reason_code": "incompatible_quantity",
+    "reason": "The aligned statements give non-overlapping quantities.",
+    "evidence": [
+      {
+        "text": "Loans last 7 days.",
+        "statement": 1
+      }
+    ]
+  },
+  {
+    "claim": "Borrowers must show photo ID when collecting equipment.",
+    "verdict": "supported",
+    "reason_code": "equivalent_statement",
+    "reason": "All words, quantities, and conditions match after documented normalization.",
+    "evidence": [
+      {
+        "text": "Borrowers must present photo identification at collection.",
+        "statement": 2
+      }
+    ]
+  },
+  {
+    "claim": "Laptops can be renewed.",
+    "verdict": "contradicted",
+    "reason_code": "opposite_polarity",
+    "reason": "The same action and roles are explicitly affirmed and negated.",
+    "evidence": [
+      {
+        "text": "Laptops cannot be renewed.",
+        "statement": 3
+      }
+    ]
+  },
+  {
+    "claim": "Borrowers can renew cameras once.",
+    "verdict": "not_supported",
+    "reason_code": "missing_condition",
+    "reason": "The answer omits the reference condition: if nobody has reserved them.",
+    "evidence": [
+      {
+        "text": "Borrowers can renew cameras once if nobody has reserved them.",
+        "statement": 4
+      }
+    ]
+  },
+  {
+    "claim": "Late returns incur a fee of 10 dollars per day.",
+    "verdict": "contradicted",
+    "reason_code": "incompatible_quantity",
+    "reason": "The aligned statements give non-overlapping quantities.",
+    "evidence": [
+      {
+        "text": "Late returns incur a fee of 5 dollars per day.",
+        "statement": 5
+      }
+    ]
+  },
+  {
+    "claim": "The library deletes loan records 60 days after return.",
+    "verdict": "contradicted",
+    "reason_code": "incompatible_quantity",
+    "reason": "The aligned statements give non-overlapping quantities.",
+    "evidence": [
+      {
+        "text": "The library deletes loan records 30 days after return.",
+        "statement": 6
+      }
+    ]
+  },
+  {
+    "claim": "Staff inspect devices before checkout.",
+    "verdict": "supported",
+    "reason_code": "equivalent_statement",
+    "reason": "All words, quantities, and conditions match after documented normalization.",
+    "evidence": [
+      {
+        "text": "Staff inspect devices before checkout.",
+        "statement": 7
+      }
+    ]
+  },
+  {
+    "claim": "Devices are inspected by staff before checkout.",
+    "verdict": "supported",
+    "reason_code": "matching_roles",
+    "reason": "The action, actor, object, modality, and scope align despite grammatical differences.",
+    "evidence": [
+      {
+        "text": "Staff inspect devices before checkout.",
+        "statement": 7
+      }
+    ]
+  },
+  {
+    "claim": "Home delivery is available.",
+    "verdict": "not_supported",
+    "reason_code": "no_evidence",
+    "reason": "No lexical evidence was found in the reference; this is not a claim of real-world falsity.",
+    "evidence": null
+  },
+  {
+    "claim": "Damaged equipment must be reported within 24 hours.",
+    "verdict": "supported",
+    "reason_code": "equivalent_statement",
+    "reason": "All words, quantities, and conditions match after documented normalization.",
+    "evidence": [
+      {
+        "text": "Damaged equipment must be reported within 24 hours.",
+        "statement": 8
+      }
+    ]
+  },
+  {
+    "claim": "Borrowers can renew cameras once if nobody has reserved them.",
+    "verdict": "supported",
+    "reason_code": "equivalent_statement",
+    "reason": "All words, quantities, and conditions match after documented normalization.",
+    "evidence": [
+      {
+        "text": "Borrowers can renew cameras once if nobody has reserved them.",
+        "statement": 4
+      }
+    ]
+  }
+]

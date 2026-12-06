@@ -48,6 +48,15 @@ def canonicalize(text: str) -> str:
     )
     for pattern, replacement in replacements:
         s = re.sub(pattern, replacement, s)
+    # Bounded identification phrases, not a global ID/document synonym.
+    s = re.sub(r"\bphoto id\b", "photo identification", s)
+    s = re.sub(r"\bshow (?=(?:photo )?identification\b)", "present ", s)
+    if re.search(r"\bpresent (?:photo )?identification\b", s):
+        s = re.sub(r"\bwhen collecting (?:equipment|items|devices)$", "at collection", s)
+    # Bare $ remains an unspecified dollar currency; it is NOT assumed to be USD.
+    for symbol, unit in (("$", "dollars"), ("€", "euros"), ("£", "pounds"), ("₹", "rupees")):
+        s = re.sub(rf"(?<![\w]){re.escape(symbol)}\s*(\d+(?:\.\d+)?)(?![\d,]|\.\d)",
+                   rf"\1 {unit}", s)
     for frequency, unit in {"daily": "day", "weekly": "week", "monthly": "month",
                             "yearly": "year", "annually": "year"}.items():
         # Temporal adverbs only; do not rewrite 'a monthly invoice'.
@@ -59,7 +68,7 @@ def canonicalize(text: str) -> str:
     for word, number in {"one": "1", "two": "2", "three": "3", "four": "4",
                          "five": "5", "six": "6", "seven": "7", "eight": "8",
                          "nine": "9", "ten": "10"}.items():
-        s = re.sub(rf"\b{word}\b(?= (?:business days?|days?|hours?|minutes?|weeks?|months?|years?|files?|devices?|attempts?)\b)", number, s)
+        s = re.sub(rf"\b{word}\b(?= (?:business days?|days?|hours?|minutes?|weeks?|months?|years?|files?|devices?|attempts?|dollars?|euros?|pounds?|rupees?)\b)", number, s)
     return s
 
 
@@ -68,9 +77,10 @@ QUANTITY = re.compile(
     r"(?<![\w.,-])(?P<bound>within |at_most |at_least |exactly )?"
     r"(?P<low>\d+(?:\.\d+)?)(?:\s*-\s*(?P<high>\d+(?:\.\d+)?))?"
     r"\s+(?P<unit>business days?|days?|hours?|minutes?|weeks?|months?|years?|"
-    r"gb|mb|files?|devices?|attempts?|seats?|credits?|percent)\b"
+    r"gb|mb|files?|devices?|attempts?|seats?|credits?|percent|"
+    r"dollars?|euros?|pounds?|rupees?|usd|eur|gbp|inr)\b"
 )
-CONDITION = re.compile(r"\s+(?=(?:only if|only when|if|unless|provided that|after|before)\b)")
+CONDITION = re.compile(r"\s+(?=(?:only if|only when|if|when|unless|provided that|after|before)\b)")
 
 
 @dataclass(frozen=True)

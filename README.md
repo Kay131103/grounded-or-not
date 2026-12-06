@@ -21,6 +21,7 @@ Run the tests and the separate evaluation:
 python -m unittest discover -s tests -v
 python -m grounded.evaluate
 python -m grounded.evaluate --cases evaluation/challenge.json
+python -m grounded.evaluate --cases examples/equipment-loans/expected.json --reference examples/equipment-loans/policy.txt
 ```
 
 ## What the verdicts mean
@@ -92,6 +93,10 @@ Retrieve related evidence by word overlap, then abstain
    `Customers may` is treated as permission. Other roles remain distinct.
    Recurring adverbs such as `monthly` align with `each month`. These rewrites
    do not apply to adjectives such as `a monthly report`.
+   Bounded identification phrases align `show photo ID` with `present photo
+   identification`. In that context, `when collecting equipment/items/devices`
+   aligns with `at collection`; this is an explicit pickup-policy assumption,
+   not a general-purpose paraphrase rule. Missing `photo` is not erased.
 3. **Generic fact alignment.** Replace recognized quantities with ordered placeholders.
    A small verb-inflection lexicon recognizes actor, action, object, modality, and
    negation in active/passive statements. `A manager must approve expenses` aligns
@@ -104,6 +109,9 @@ Retrieve related evidence by word overlap, then abstain
    separate. `48 hours` equals `2 days`. `3–5 minutes` conflicts with `8–10 minutes`.
    Overlapping bounds and differing quantities in permissions/obligations yield
    uncertainty rather than a guessed contradiction.
+   Currency amounts support dollars, euros, pounds, rupees, and USD/EUR/GBP/INR
+   codes. Symbols normalize to currency words, but unspecified dollars (`$`) are
+   not assumed to be USD. No exchange rates or period conversions are inferred.
 5. **Conditions and negation.** Preserve trailing `if`, `unless`, `after`, `before`,
    `only if`, `only when`, and `provided that` clauses. Missing conditions are
    unsupported. Changed conditions are also unsupported, rather than presumed false.
@@ -160,6 +168,13 @@ receive uncertainty. The evaluation prints the full confusion matrix and every
 mismatch. [Baseline results](evaluation/baseline.json) preserve the prior engine's
 outputs so progress is visible rather than inferred from passing unit tests.
 
+A subsequent [equipment-loan policy](examples/equipment-loans/policy.txt) scored
+9/12 before targeted improvements and 12/12 after adding bounded identification
+phrases, inspection inflections, and currency quantities. Its unchanged labels,
+baseline, and detailed results are saved in that directory. It is now a regression
+set used for tuning, **not independent validation**. The older evaluations remain
+31/32 and 20/24. All 29 unit tests pass, including nearby negative counterexamples.
+
 ## Limitations and next improvement
 
 - Novel paraphrases still abstain: `Orders leave our warehouse` versus `We dispatch
@@ -171,7 +186,7 @@ outputs so progress is visible rather than inferred from passing unit tests.
   a single uncertainty verdict. Abbreviations and complex punctuation
   can confuse splitting; there is no pronoun or table interpretation.
 - Quantities are treated as exact unless a recognized bound/range says otherwise.
-  Natural-language approximations, calendars, currencies, and thousands separators
+  Natural-language approximations, calendars, exchange rates, and thousands separators
   are not interpreted. Fixed-day conversion assumes a duration of 24 hours.
 - Negation support is limited. Complex scope, verb inflection, and implicit
   contradictions can be missed. Differing categorical values are not automatically

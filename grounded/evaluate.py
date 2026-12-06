@@ -48,9 +48,14 @@ def evaluate(cases: list[dict]) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate the checker; report every mismatch without hiding abstentions.")
     parser.add_argument("--cases", type=Path, default=Path(__file__).resolve().parents[1] / "evaluation/cases.json")
+    parser.add_argument("--reference", type=Path, help="Use one UTF-8 reference document for every case")
     args = parser.parse_args()
     try:
-        report = evaluate(json.loads(args.cases.read_text(encoding="utf-8")))
+        cases = json.loads(args.cases.read_text(encoding="utf-8"))
+        if args.reference:
+            reference = args.reference.read_text(encoding="utf-8-sig")
+            cases = [dict(case, reference=reference) for case in cases]
+        report = evaluate(cases)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(2, f"Error: {error}\n")
     print(json.dumps(report, indent=2))

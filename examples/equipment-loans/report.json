@@ -1,0 +1,36 @@
+{
+  "cases": 12,
+  "correct": 12,
+  "accuracy": 1.0,
+  "false_supports": 0,
+  "support_precision": 1.0,
+  "support_recall": 1.0,
+  "abstention_rate": 0.0,
+  "confusion_matrix": {
+    "supported": {
+      "supported": 6,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 0
+    },
+    "contradicted": {
+      "supported": 0,
+      "contradicted": 4,
+      "not_supported": 0,
+      "uncertain": 0
+    },
+    "not_supported": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 2,
+      "uncertain": 0
+    },
+    "uncertain": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 0
+    }
+  },
+  "errors": []
+}

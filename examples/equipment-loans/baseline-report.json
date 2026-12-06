@@ -1,0 +1,58 @@
+{
+  "cases": 12,
+  "correct": 9,
+  "accuracy": 0.75,
+  "false_supports": 0,
+  "support_precision": 1.0,
+  "support_recall": 0.6666666666666666,
+  "abstention_rate": 0.25,
+  "confusion_matrix": {
+    "supported": {
+      "supported": 4,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 2
+    },
+    "contradicted": {
+      "supported": 0,
+      "contradicted": 3,
+      "not_supported": 0,
+      "uncertain": 1
+    },
+    "not_supported": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 2,
+      "uncertain": 0
+    },
+    "uncertain": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 0
+    }
+  },
+  "errors": [
+    {
+      "id": "identification_paraphrase",
+      "domain": "equipment_loans",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "changed_fee",
+      "domain": "equipment_loans",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "inspection_passive",
+      "domain": "equipment_loans",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    }
+  ]
+}
