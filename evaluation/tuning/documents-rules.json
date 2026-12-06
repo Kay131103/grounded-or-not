@@ -1,0 +1,320 @@
+{
+  "cases": 40,
+  "correct": 10,
+  "accuracy": 0.25,
+  "false_supports": 0,
+  "false_contradictions": 0,
+  "support_precision": 1.0,
+  "support_recall": 0.23529411764705882,
+  "abstention_rate": 0.75,
+  "confusion_matrix": {
+    "supported": {
+      "supported": 4,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 13
+    },
+    "contradicted": {
+      "supported": 0,
+      "contradicted": 4,
+      "not_supported": 0,
+      "uncertain": 13
+    },
+    "not_supported": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 2,
+      "uncertain": 4
+    },
+    "uncertain": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 0
+    }
+  },
+  "errors": [
+    {
+      "id": "hotel_breakfast_paraphrase",
+      "domain": "hospitality",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "hotel_pet_generalization",
+      "domain": "hospitality",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "hotel_refund_condition",
+      "domain": "hospitality",
+      "expected": "not_supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "training_prerequisite_paraphrase",
+      "domain": "education",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "training_certificate_recipient",
+      "domain": "education",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "it_single_use_pronoun",
+      "domain": "it_support",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "it_expiry_paraphrase",
+      "domain": "it_support",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "it_password_request",
+      "domain": "it_support",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "it_other_sessions",
+      "domain": "it_support",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "museum_flash_paraphrase",
+      "domain": "visitor_policy",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "museum_child_condition",
+      "domain": "visitor_policy",
+      "expected": "not_supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "museum_closing_time",
+      "domain": "visitor_policy",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "museum_ticket_scope",
+      "domain": "visitor_policy",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "freight_signature_paraphrase",
+      "domain": "shipping",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "freight_weight_change",
+      "domain": "shipping",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "freight_insurance_added",
+      "domain": "shipping",
+      "expected": "not_supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "expenses_receipt_paraphrase",
+      "domain": "expense_policy",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "expenses_alcohol_negation",
+      "domain": "expense_policy",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "expenses_upgrade_condition",
+      "domain": "expense_policy",
+      "expected": "not_supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "hosting_restore_paraphrase",
+      "domain": "software_service",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "hosting_export_deletion",
+      "domain": "software_service",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "workshop_eye_protection_paraphrase",
+      "domain": "equipment_safety",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "workshop_visitors_operate",
+      "domain": "equipment_safety",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "workshop_cleaning_paraphrase",
+      "domain": "equipment_safety",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "retention_copy_paraphrase",
+      "domain": "privacy",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "retention_exception_omitted",
+      "domain": "privacy",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "transit_unlimited_paraphrase",
+      "domain": "transport",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "transit_airport_exclusion",
+      "domain": "transport",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "transit_replacement_paraphrase",
+      "domain": "transport",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "transit_transfer",
+      "domain": "transport",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    }
+  ],
+  "domains": {
+    "hospitality": {
+      "cases": 4,
+      "correct": 1,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 3
+    },
+    "education": {
+      "cases": 4,
+      "correct": 2,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 2
+    },
+    "it_support": {
+      "cases": 4,
+      "correct": 0,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 4
+    },
+    "visitor_policy": {
+      "cases": 4,
+      "correct": 0,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 4
+    },
+    "shipping": {
+      "cases": 4,
+      "correct": 1,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 3
+    },
+    "expense_policy": {
+      "cases": 4,
+      "correct": 1,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 3
+    },
+    "software_service": {
+      "cases": 4,
+      "correct": 2,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 2
+    },
+    "equipment_safety": {
+      "cases": 4,
+      "correct": 1,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 3
+    },
+    "privacy": {
+      "cases": 4,
+      "correct": 2,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 2
+    },
+    "transport": {
+      "cases": 4,
+      "correct": 0,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 4
+    }
+  }
+}

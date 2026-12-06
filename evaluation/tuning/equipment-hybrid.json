@@ -1,0 +1,50 @@
+{
+  "cases": 12,
+  "correct": 12,
+  "accuracy": 1.0,
+  "false_supports": 0,
+  "false_contradictions": 0,
+  "support_precision": 1.0,
+  "support_recall": 1.0,
+  "abstention_rate": 0.0,
+  "confusion_matrix": {
+    "supported": {
+      "supported": 6,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 0
+    },
+    "contradicted": {
+      "supported": 0,
+      "contradicted": 4,
+      "not_supported": 0,
+      "uncertain": 0
+    },
+    "not_supported": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 2,
+      "uncertain": 0
+    },
+    "uncertain": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 0
+    }
+  },
+  "errors": [],
+  "domains": {
+    "equipment_loans": {
+      "cases": 12,
+      "correct": 12,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 0
+    }
+  },
+  "backend": "hybrid",
+  "model": "cross-encoder/nli-deberta-v3-small",
+  "model_revision": "fa2804872c3b4bd748f38c0185cc85775361e735",
+  "evaluation_status": "development_after_targeted_improvements"
+}

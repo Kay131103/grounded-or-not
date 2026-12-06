@@ -1,0 +1,79 @@
+{
+  "cases": 24,
+  "correct": 22,
+  "accuracy": 0.9166666666666666,
+  "false_supports": 0,
+  "false_contradictions": 0,
+  "support_precision": 1.0,
+  "support_recall": 1.0,
+  "abstention_rate": 0.125,
+  "confusion_matrix": {
+    "supported": {
+      "supported": 8,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 0
+    },
+    "contradicted": {
+      "supported": 0,
+      "contradicted": 3,
+      "not_supported": 0,
+      "uncertain": 0
+    },
+    "not_supported": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 10,
+      "uncertain": 2
+    },
+    "uncertain": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 1
+    }
+  },
+  "errors": [
+    {
+      "id": "compound_shared_condition",
+      "domain": "maintenance",
+      "expected": "not_supported",
+      "predicted": "uncertain",
+      "reason_code": "semantic_guard"
+    },
+    {
+      "id": "different_tense",
+      "domain": "workflow",
+      "expected": "not_supported",
+      "predicted": "uncertain",
+      "reason_code": "semantic_guard"
+    }
+  ],
+  "domains": {
+    "workflow": {
+      "cases": 15,
+      "correct": 14,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 2
+    },
+    "maintenance": {
+      "cases": 8,
+      "correct": 7,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 1
+    },
+    "retention": {
+      "cases": 1,
+      "correct": 1,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 0
+    }
+  },
+  "backend": "hybrid",
+  "model": "cross-encoder/nli-deberta-v3-small",
+  "model_revision": "fa2804872c3b4bd748f38c0185cc85775361e735",
+  "evaluation_status": "development_after_targeted_improvements"
+}

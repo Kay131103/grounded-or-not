@@ -66,6 +66,23 @@ class SemanticTests(unittest.TestCase):
         engine = FakeNLI([NEUTRAL])
         self.assertEqual(engine.check("Breakfast is included.", "Parking is free.")[0]["verdict"], "not_supported")
 
+    def test_unmentioned_action_is_not_a_model_only_contradiction(self):
+        engine = FakeNLI([CONTRADICT])
+        result = engine.check("Managers approve records.", "Managers deliver records.")[0]
+        self.assertEqual(result["verdict"], "not_supported")
+        self.assertEqual(result["reason_code"], "unanchored_contradiction")
+
+    def test_action_guard_does_not_block_semantic_support(self):
+        engine = FakeNLI([SUPPORT])
+        result = engine.check("Couriers transport parcels.", "Couriers deliver parcels.")[0]
+        self.assertEqual(result["verdict"], "supported")
+
+    def test_explicit_action_negation_remains_contradicted(self):
+        engine = FakeNLI([SUPPORT])
+        result = engine.check("Managers do not deliver records.", "Managers deliver records.")[0]
+        self.assertEqual(result["verdict"], "contradicted")
+        self.assertEqual(engine.calls, 0)
+
     def test_unrelated_sentences_and_headings_are_not_candidates(self):
         engine = FakeNLI([NEUTRAL])
         windows, complete = engine.windows("Hotel policy\nBreakfast is included. Pets are prohibited.", "Parking is free.")
@@ -80,11 +97,19 @@ class SemanticTests(unittest.TestCase):
     def test_pronoun_passage_preserves_antecedent(self):
         engine = FakeNLI([SUPPORT])
         windows, _ = engine.windows("A recovery link expires quickly. It can be used once.", "A link can only be used once.")
-        relevant = [w for w in windows if w["kind"] == "passage" and "It can" in w["text"]]
+        relevant = [w for w in windows if "It can" in w["text"]]
         self.assertEqual(relevant[0]["statements"], [1, 2])
 
     def test_past_tense_guard_does_not_treat_adjective_as_verb(self):
         self.assertIsNone(LocalNLI.support_guard("A pass permits unlimited travel.", "A pass has no travel limit."))
+
+    def test_adjacent_passage_retains_context_without_duplicates(self):
+        engine = FakeNLI([SUPPORT])
+        windows, _ = engine.windows("Service terms\nRepairs have a warranty. Accidental damage is excluded. Contact support for help.",
+                                    "The warranty excludes accidental damage.")
+        self.assertTrue(any(w["statements"] == [2, 3] for w in windows))
+        indices = [tuple(w["statements"]) for w in windows]
+        self.assertEqual(len(indices), len(set(indices)))
 
     def test_conflicting_windows_abstain(self):
         engine = FakeNLI([SUPPORT, CONTRADICT], limit=8)

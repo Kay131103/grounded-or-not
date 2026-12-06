@@ -1,0 +1,198 @@
+{
+  "cases": 40,
+  "correct": 28,
+  "accuracy": 0.7,
+  "false_supports": 0,
+  "false_contradictions": 2,
+  "support_precision": 1.0,
+  "support_recall": 0.8235294117647058,
+  "abstention_rate": 0.25,
+  "confusion_matrix": {
+    "supported": {
+      "supported": 14,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 3
+    },
+    "contradicted": {
+      "supported": 0,
+      "contradicted": 11,
+      "not_supported": 0,
+      "uncertain": 6
+    },
+    "not_supported": {
+      "supported": 0,
+      "contradicted": 2,
+      "not_supported": 3,
+      "uncertain": 1
+    },
+    "uncertain": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 0
+    }
+  },
+  "errors": [
+    {
+      "id": "hotel_refund_condition",
+      "domain": "hospitality",
+      "expected": "not_supported",
+      "predicted": "contradicted",
+      "reason_code": "local_contradiction"
+    },
+    {
+      "id": "training_prerequisite_paraphrase",
+      "domain": "education",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "semantic_guard"
+    },
+    {
+      "id": "training_certificate_recipient",
+      "domain": "education",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    },
+    {
+      "id": "it_expiry_paraphrase",
+      "domain": "it_support",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    },
+    {
+      "id": "it_password_request",
+      "domain": "it_support",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    },
+    {
+      "id": "museum_child_condition",
+      "domain": "visitor_policy",
+      "expected": "not_supported",
+      "predicted": "contradicted",
+      "reason_code": "local_contradiction"
+    },
+    {
+      "id": "expenses_receipt_paraphrase",
+      "domain": "expense_policy",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    },
+    {
+      "id": "expenses_alcohol_negation",
+      "domain": "expense_policy",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    },
+    {
+      "id": "expenses_upgrade_condition",
+      "domain": "expense_policy",
+      "expected": "not_supported",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    },
+    {
+      "id": "transit_airport_exclusion",
+      "domain": "transport",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    },
+    {
+      "id": "transit_replacement_paraphrase",
+      "domain": "transport",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "semantic_guard"
+    },
+    {
+      "id": "transit_transfer",
+      "domain": "transport",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    }
+  ],
+  "domains": {
+    "hospitality": {
+      "cases": 4,
+      "correct": 3,
+      "false_supports": 0,
+      "false_contradictions": 1,
+      "uncertain": 0
+    },
+    "education": {
+      "cases": 4,
+      "correct": 2,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 2
+    },
+    "it_support": {
+      "cases": 4,
+      "correct": 2,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 2
+    },
+    "visitor_policy": {
+      "cases": 4,
+      "correct": 3,
+      "false_supports": 0,
+      "false_contradictions": 1,
+      "uncertain": 0
+    },
+    "shipping": {
+      "cases": 4,
+      "correct": 4,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 0
+    },
+    "expense_policy": {
+      "cases": 4,
+      "correct": 1,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 3
+    },
+    "software_service": {
+      "cases": 4,
+      "correct": 4,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 0
+    },
+    "equipment_safety": {
+      "cases": 4,
+      "correct": 4,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 0
+    },
+    "privacy": {
+      "cases": 4,
+      "correct": 4,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 0
+    },
+    "transport": {
+      "cases": 4,
+      "correct": 1,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 3
+    }
+  },
+  "backend": "hybrid",
+  "model": "cross-encoder/nli-deberta-v3-small",
+  "model_revision": "fa2804872c3b4bd748f38c0185cc85775361e735",
+  "evaluation_status": "development_after_targeted_improvements"
+}

@@ -25,7 +25,7 @@ class CheckerTests(unittest.TestCase):
             ("The fee is 5.50 euros.", "The fee is €5.05.", "contradicted"),
             ("The fee is 5 dollars.", "The fee is 5 euros.", "uncertain"),
             ("The fee is $5.", "The fee is 5 USD.", "uncertain"),
-            ("The fee is 5 dollars per day.", "The fee is 5 dollars per week.", "uncertain"),
+            ("The fee is 5 dollars per day.", "The fee is 5 dollars per week.", "not_supported"),
             ("The fee is $1,000.", "The fee is $1,500.", "uncertain"),
             ("The fee is five pounds.", "The fee is £5.", "supported"),
             ("The fee is 50 rupees.", "The fee is ₹50.", "supported"),
@@ -43,6 +43,31 @@ class CheckerTests(unittest.TestCase):
                        "Borrowers must show photo ID."]:
             with self.subTest(answer=answer):
                 self.assertNotEqual(self.verdict(reference, answer), "supported")
+
+    def test_count_quantities_and_policy_allowances(self):
+        cases = [
+            ("The hall seats 80 people.", "The hall seats 100 people.", "contradicted"),
+            ("The hall seats 80 people.", "The hall seats 80 persons.", "supported"),
+            ("The quiz has ten questions.", "The quiz has 10 questions.", "supported"),
+            ("The quiz has ten questions.", "The quiz has 12 questions.", "contradicted"),
+            ("Each member may bring one guest.", "Each member may bring three guests.", "contradicted"),
+            ("Each applicant may upload two attachments.", "Each applicant may upload four attachments.", "contradicted"),
+            ("Each member may bring three guests.", "Each member may bring one guest.", "uncertain"),
+            ("Members can upload 3 files.", "Members can upload 5 files.", "uncertain"),
+            ("Each member may stay 3 days.", "Each member may stay 5 days.", "uncertain"),
+            ("Section 5 permits exports.", "Section 6 permits exports.", "uncertain"),
+        ]
+        for reference, answer, expected in cases:
+            with self.subTest(answer=answer):
+                self.assertEqual(self.verdict(reference, answer), expected)
+
+    def test_rate_basis_preserved(self):
+        for rate in ("day", "week", "visit", "person"):
+            with self.subTest(rate=rate):
+                result = check_answer("Service costs 20 dollars per hour.", f"Service costs 20 dollars per {rate}.")[0]
+                self.assertEqual(result["verdict"], "not_supported")
+                self.assertEqual(result["reason_code"], "changed_rate_basis")
+        self.assertEqual(self.verdict("Service costs 20 dollars per hour.", "Service costs 30 dollars per hour."), "contradicted")
 
     def test_inspection_roles_conditions_and_negation(self):
         reference = "Staff inspect devices before checkout."

@@ -1,0 +1,128 @@
+{
+  "cases": 20,
+  "correct": 13,
+  "accuracy": 0.65,
+  "false_supports": 0,
+  "false_contradictions": 0,
+  "support_precision": 1.0,
+  "support_recall": 0.5,
+  "abstention_rate": 0.25,
+  "confusion_matrix": {
+    "supported": {
+      "supported": 5,
+      "contradicted": 0,
+      "not_supported": 2,
+      "uncertain": 3
+    },
+    "contradicted": {
+      "supported": 0,
+      "contradicted": 4,
+      "not_supported": 0,
+      "uncertain": 2
+    },
+    "not_supported": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 4,
+      "uncertain": 0
+    },
+    "uncertain": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 0
+    }
+  },
+  "errors": [
+    {
+      "id": "repair_quote_first",
+      "domain": "repair_service",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    },
+    {
+      "id": "repair_damage_excluded",
+      "domain": "repair_service",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    },
+    {
+      "id": "venue_deposit_unconditional",
+      "domain": "venue_booking",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    },
+    {
+      "id": "library_app_audio",
+      "domain": "library_services",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "semantic_conflict"
+    },
+    {
+      "id": "contest_late_entry",
+      "domain": "competition_rules",
+      "expected": "supported",
+      "predicted": "not_supported",
+      "reason_code": "no_evidence"
+    },
+    {
+      "id": "coworking_guest_supervision",
+      "domain": "workspace_policy",
+      "expected": "supported",
+      "predicted": "not_supported",
+      "reason_code": "local_neutral"
+    },
+    {
+      "id": "coworking_quiet_calls",
+      "domain": "workspace_policy",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    }
+  ],
+  "domains": {
+    "repair_service": {
+      "cases": 4,
+      "correct": 2,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 2
+    },
+    "venue_booking": {
+      "cases": 4,
+      "correct": 3,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 1
+    },
+    "library_services": {
+      "cases": 4,
+      "correct": 3,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 1
+    },
+    "competition_rules": {
+      "cases": 4,
+      "correct": 3,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 0
+    },
+    "workspace_policy": {
+      "cases": 4,
+      "correct": 2,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 1
+    }
+  },
+  "backend": "hybrid",
+  "model": "cross-encoder/nli-deberta-v3-small",
+  "model_revision": "fa2804872c3b4bd748f38c0185cc85775361e735",
+  "evaluation_status": "development_after_targeted_improvements"
+}

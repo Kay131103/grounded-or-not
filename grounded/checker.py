@@ -8,6 +8,8 @@ from .language import conjunction_parts, frame_relation, parse_frame
 
 
 STATUSES = ("supported", "contradicted", "not_supported", "uncertain")
+COUNT_UNIT_PATTERN = (r"people|persons?|photographs?|questions?|guests?|tickets?|items?|records?|"
+                      r"submissions?|attachments?|files?|devices?|attempts?|seats?|pages?|requests?")
 
 
 def normalize(text: str) -> str:
@@ -68,7 +70,7 @@ def canonicalize(text: str) -> str:
     for word, number in {"one": "1", "two": "2", "three": "3", "four": "4",
                          "five": "5", "six": "6", "seven": "7", "eight": "8",
                          "nine": "9", "ten": "10"}.items():
-        s = re.sub(rf"\b{word}\b(?= (?:business days?|days?|hours?|minutes?|weeks?|months?|years?|files?|devices?|attempts?|dollars?|euros?|pounds?|rupees?)\b)", number, s)
+        s = re.sub(rf"\b{word}\b(?= (?:business days?|days?|hours?|minutes?|weeks?|months?|years?|{COUNT_UNIT_PATTERN}|dollars?|euros?|pounds?|rupees?)\b)", number, s)
     return s
 
 
@@ -77,7 +79,7 @@ QUANTITY = re.compile(
     r"(?<![\w.,-])(?P<bound>within |at_most |at_least |exactly )?"
     r"(?P<low>\d+(?:\.\d+)?)(?:\s*-\s*(?P<high>\d+(?:\.\d+)?))?"
     r"\s+(?P<unit>business days?|days?|hours?|minutes?|weeks?|months?|years?|"
-    r"gb|mb|files?|devices?|attempts?|seats?|credits?|percent|"
+    r"gb|mb|credits?|percent|" + COUNT_UNIT_PATTERN + r"|"
     r"dollars?|euros?|pounds?|rupees?|usd|eur|gbp|inr)\b"
 )
 CONDITION = re.compile(r"\s+(?=(?:only if|only when|if|when|unless|provided that|after|before)\b)")
@@ -111,6 +113,8 @@ def analyze(text: str) -> Statement:
 
     def quantity(match: re.Match) -> str:
         unit = match["unit"].removesuffix("s")
+        if unit == "people":
+            unit = "person"
         factor = {"minute": Decimal(1), "hour": Decimal(60),
                   "day": Decimal(1440), "week": Decimal(10080)}.get(unit, Decimal(1))
         if unit in {"minute", "hour", "day", "week"}:
@@ -156,6 +160,14 @@ def compare(claim: Statement, reference: Statement) -> tuple[str, str, str] | No
                 return "not_supported", "missing_condition", f"The answer omits the reference condition: {reference.condition}."
             return "not_supported", "different_conditions", "The reference does not establish the answer's changed condition or time origin."
         return None
+    # Preserve the charging basis: an equal amount per visit is not evidence for
+    # the same amount per hour. Only compare otherwise identical statements.
+    claim_rate = re.search(r"\bper ([a-z-]+)$", claim.skeleton)
+    reference_rate = re.search(r"\bper ([a-z-]+)$", reference.skeleton)
+    if (claim_rate and reference_rate and claim_rate[1] != reference_rate[1]
+            and claim.quantities == reference.quantities and claim.quantities
+            and claim.skeleton[:claim_rate.start()] == reference.skeleton[:reference_rate.start()]):
+        return "not_supported", "changed_rate_basis", "The amount matches, but the answer changes what that amount is charged per."
     if relation and relation[0] != "supported":
         if relation[0] == "contradicted" and claim.quantities != reference.quantities:
             return "uncertain", "complex_negation", "Both negation and quantities differ; a contradiction is not established."
@@ -180,6 +192,16 @@ def compare(claim: Statement, reference: Statement) -> tuple[str, str, str] | No
     if claim.quantities == reference.quantities:
         return "supported", "equivalent_quantities", "The statement and conditions match; its quantities are equivalent after unit conversion."
     if re.search(r"\b(?:can|may|must|should)\b", claim.body):
+        # In policy prose, 'Each <recipient> may ... N <countable items>' is
+        # treated as a per-recipient allowance, not a statement of capability.
+        # Do not apply this assumption to ordinary 'can' statements or durations.
+        if (reference.body.startswith("each ") and " may " in reference.body
+                and len(claim.quantities) == len(reference.quantities) == 1
+                and reference.quantities[0].bound == "exact"
+                and re.fullmatch(COUNT_UNIT_PATTERN, reference.quantities[0].unit)
+                and reference.quantities[0].high is not None
+                and claim.quantities[0].low > reference.quantities[0].high):
+            return "contradicted", "exceeded_allowance", "The claim exceeds the policy's per-recipient item allowance."
         return "uncertain", "modal_quantity", "Different quantities in a permission or obligation are not automatically incompatible."
     disjoint = any((c.high is not None and c.high < r.low) or
                    (r.high is not None and r.high < c.low)

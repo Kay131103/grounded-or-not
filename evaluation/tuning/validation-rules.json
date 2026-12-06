@@ -1,0 +1,187 @@
+{
+  "cases": 20,
+  "correct": 4,
+  "accuracy": 0.2,
+  "false_supports": 0,
+  "false_contradictions": 0,
+  "support_precision": null,
+  "support_recall": 0.0,
+  "abstention_rate": 0.75,
+  "confusion_matrix": {
+    "supported": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 1,
+      "uncertain": 9
+    },
+    "contradicted": {
+      "supported": 0,
+      "contradicted": 2,
+      "not_supported": 0,
+      "uncertain": 4
+    },
+    "not_supported": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 2,
+      "uncertain": 2
+    },
+    "uncertain": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 0
+    }
+  },
+  "errors": [
+    {
+      "id": "repair_quote_first",
+      "domain": "repair_service",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "repair_damage_excluded",
+      "domain": "repair_service",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "repair_fee_waiver",
+      "domain": "repair_service",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "repair_replacement_loan",
+      "domain": "repair_service",
+      "expected": "not_supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "venue_capacity",
+      "domain": "venue_booking",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "venue_smoking",
+      "domain": "venue_booking",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "venue_deposit_unconditional",
+      "domain": "venue_booking",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "library_app_audio",
+      "domain": "library_services",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "library_child_fines",
+      "domain": "library_services",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "library_food",
+      "domain": "library_services",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "library_home_delivery",
+      "domain": "library_services",
+      "expected": "not_supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "contest_original_work",
+      "domain": "competition_rules",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "contest_late_entry",
+      "domain": "competition_rules",
+      "expected": "supported",
+      "predicted": "not_supported",
+      "reason_code": "no_evidence"
+    },
+    {
+      "id": "coworking_guest_supervision",
+      "domain": "workspace_policy",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "coworking_calls_in_booths",
+      "domain": "workspace_policy",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "coworking_quiet_calls",
+      "domain": "workspace_policy",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    }
+  ],
+  "domains": {
+    "repair_service": {
+      "cases": 4,
+      "correct": 0,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 4
+    },
+    "venue_booking": {
+      "cases": 4,
+      "correct": 1,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 3
+    },
+    "library_services": {
+      "cases": 4,
+      "correct": 0,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 4
+    },
+    "competition_rules": {
+      "cases": 4,
+      "correct": 2,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 1
+    },
+    "workspace_policy": {
+      "cases": 4,
+      "correct": 1,
+      "false_supports": 0,
+      "false_contradictions": 0,
+      "uncertain": 3
+    }
+  }
+}

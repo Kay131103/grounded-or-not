@@ -62,8 +62,11 @@ freeze the implementation, run it once, and report the same metrics and errors.
 `--documents` instead of `--cases` with the evaluator; add `--backend hybrid` for
 the optional downloaded local model. Reports include per-domain counts.
 
-The later set was run after freezing inference behavior and was not used for
-further tuning. It is still agent-authored, not independently authored. See
-[the semantic experiment](../SEMANTIC.md) for the weak validation result and why
+The initial later-set run used frozen inference behavior and scored 9/20 with the
+hybrid backend. That report is preserved. Subsequent improvements used these cases,
+so they are now a tuning set, not held-out validation. The labels and document text
+remain unchanged; the current hybrid result is 13/20 in `tuning/validation-hybrid.json`.
+It is still agent-authored, not independently authored. See
+[the semantic experiment](../SEMANTIC.md) for the results and why
 the optional model is explicitly experimental. The earlier per-case development
 scores should not be substituted for these broader-document results.

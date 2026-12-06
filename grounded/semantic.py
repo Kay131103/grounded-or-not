@@ -9,7 +9,7 @@ import re
 
 from .checker import analyze, canonicalize, check_answer, split_claims, tokens
 from .download_model import DEFAULT_DIRECTORY, MODEL_ID, REVISION
-from .language import PARTICIPLES, PRESENT
+from .language import PARTICIPLES, PRESENT, parse_frame
 
 
 class LocalNLI:
@@ -54,13 +54,21 @@ class LocalNLI:
             windows = [{"text": reference, "statements": list(range(1, len(statements) + 1)), "kind": "document"}]
             if len(statements) > 1:
                 ranked = sorted(range(len(statements)), key=lambda i: (-len(tokens(claim) & tokens(statements[i])), i))
+                seen = {tuple(range(1, len(statements) + 1))}
                 for i in ranked[:8]:
                     # Headings and unrelated sentences are not competing evidence.
                     if not statements[i].endswith((".", "!")) or not (tokens(claim) & tokens(statements[i])):
                         continue
                     start = i - 1 if i and re.match(r"^(?:it|they|this|these|those|such)\b", statements[i], re.I) else i
-                    windows.append({"text": " ".join(statements[start:i + 1]),
-                                    "statements": list(range(start + 1, i + 2)), "kind": "passage"})
+                    starts = [start]
+                    if i and statements[i - 1].endswith((".", "!")):
+                        starts.append(i - 1)
+                    for beginning in starts:
+                        numbers = tuple(range(beginning + 1, i + 2))
+                        if numbers not in seen:
+                            windows.append({"text": " ".join(statements[beginning:i + 1]),
+                                            "statements": list(numbers), "kind": "passage"})
+                            seen.add(numbers)
             return windows, True
         # Keep adjacent statements together; oversized statements are not cut.
         windows, current, numbers = [], [], []
@@ -136,7 +144,14 @@ class LocalNLI:
             verdict, code, reason = "supported", "local_entailment", "The local NLI model judges the quoted context to support the claim; this is a model judgment, not a formal proof."
             selected = supports
         elif contradictions:
-            verdict, code, reason, selected = "contradicted", "local_contradiction", "The local NLI model judges the claim incompatible with the quoted context.", contradictions
+            claim_frame = parse_frame(analyze(result["claim"]).skeleton)
+            action_mentioned = (not claim_frame or re.search(
+                r"\b" + re.escape(claim_frame.predicate.rstrip("e")) + r"\w*\b", canonicalize(reference)))
+            if not action_mentioned:
+                verdict, code, reason = "not_supported", "unanchored_contradiction", "The model predicts a contradiction, but the reference does not explicitly mention the asserted action; the claim remains unsupported."
+            else:
+                verdict, code, reason = "contradicted", "local_contradiction", "The local NLI model judges the claim incompatible with the quoted context."
+            selected = contradictions
         elif raw_supports:
             verdict, code, reason, selected = "uncertain", "semantic_guard", next(v for v in vetoes.values() if v), raw_supports
         elif all(score["neutral"] >= 0.90 for score in scores):

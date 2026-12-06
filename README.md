@@ -29,16 +29,18 @@ python -m grounded.evaluate --documents evaluation/documents.json
 
 ## Does it work on most documents?
 
-**That has not been demonstrated.** A broader set of ten policy documents exposed
-poor rule coverage: 9/40 labels matched. An optional local NLI model improved that
-to 27/40, but a subsequent five-document check scored only 9/20 (rules: 1/20).
+**That has not been demonstrated.** Current results on ten broader policy documents
+are 10/40 for rules and 28/40 for the optional hybrid backend. The five-document
+set improved from an initial hybrid score of 9/20 to **13/20 (65%)** after targeted
+improvements (current rules: 4/20).
 Many remaining cases abstain, and some are misclassified. Zero observed false
 support on these small sets is not a guarantee. All documents are fictional and
 agent-authored, not an independent production benchmark.
 
-The later five-document cases were evaluated after freezing the implementation;
-their failures were retained without further rule/threshold tuning. Keep the
-model backend experimental. See [setup, results, and limitations](SEMANTIC.md).
+The first five-document run used a frozen implementation. Its failures have since
+guided changes, so this is now a **development/tuning set, not held-out validation**.
+Its document text and labels are unchanged; the initial 9/20 report is preserved.
+Keep the model backend experimental. See [setup, results, and limitations](SEMANTIC.md).
 This project is a transparent take-home prototype, not a validated general-purpose
 document checker. Inputs are extracted English text, not PDF/DOCX files or tables.
 
@@ -127,6 +129,12 @@ Retrieve related evidence by word overlap, then abstain
    separate. `48 hours` equals `2 days`. `3–5 minutes` conflicts with `8–10 minutes`.
    Overlapping bounds and differing quantities in permissions/obligations yield
    uncertainty rather than a guessed contradiction.
+   Countable items such as people, photographs, questions, and attachments are
+   recognized too. In policy prose, `Each <recipient> may ... N <items>` is treated
+   as an allowance cap; larger counts contradict it. This is an explicit policy
+   assumption, not a general rule about permissions. Ordinary `can` statements,
+   durations, and smaller counts still abstain. Changing a charging basis from
+   `per hour` to `per visit` is unsupported even if the amount is unchanged.
    Currency amounts support dollars, euros, pounds, rupees, and USD/EUR/GBP/INR
    codes. Symbols normalize to currency words, but unspecified dollars (`$`) are
    not assumed to be USD. No exchange rates or period conversions are inferred.
