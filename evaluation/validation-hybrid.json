@@ -1,0 +1,150 @@
+{
+  "cases": 20,
+  "correct": 9,
+  "accuracy": 0.45,
+  "false_supports": 0,
+  "support_precision": 1,
+  "support_recall": 0.5,
+  "abstention_rate": 0.4,
+  "confusion_matrix": {
+    "supported": {
+      "supported": 5,
+      "contradicted": 0,
+      "not_supported": 2,
+      "uncertain": 3
+    },
+    "contradicted": {
+      "supported": 0,
+      "contradicted": 2,
+      "not_supported": 0,
+      "uncertain": 4
+    },
+    "not_supported": {
+      "supported": 0,
+      "contradicted": 1,
+      "not_supported": 2,
+      "uncertain": 1
+    },
+    "uncertain": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 0
+    }
+  },
+  "errors": [
+    {
+      "id": "repair_quote_first",
+      "domain": "repair_service",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    },
+    {
+      "id": "repair_damage_excluded",
+      "domain": "repair_service",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    },
+    {
+      "id": "venue_capacity_changed",
+      "domain": "venue_booking",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    },
+    {
+      "id": "venue_deposit_unconditional",
+      "domain": "venue_booking",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    },
+    {
+      "id": "library_app_audio",
+      "domain": "library_services",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "semantic_conflict"
+    },
+    {
+      "id": "library_home_delivery",
+      "domain": "library_services",
+      "expected": "not_supported",
+      "predicted": "contradicted",
+      "reason_code": "local_contradiction"
+    },
+    {
+      "id": "contest_late_entry",
+      "domain": "competition_rules",
+      "expected": "supported",
+      "predicted": "not_supported",
+      "reason_code": "no_evidence"
+    },
+    {
+      "id": "contest_multiple_entries",
+      "domain": "competition_rules",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    },
+    {
+      "id": "coworking_guest_supervision",
+      "domain": "workspace_policy",
+      "expected": "supported",
+      "predicted": "not_supported",
+      "reason_code": "local_neutral"
+    },
+    {
+      "id": "coworking_quiet_calls",
+      "domain": "workspace_policy",
+      "expected": "contradicted",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    },
+    {
+      "id": "coworking_rate_basis",
+      "domain": "workspace_policy",
+      "expected": "not_supported",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    }
+  ],
+  "domains": {
+    "repair_service": {
+      "cases": 4,
+      "correct": 2,
+      "false_supports": 0,
+      "uncertain": 2
+    },
+    "venue_booking": {
+      "cases": 4,
+      "correct": 2,
+      "false_supports": 0,
+      "uncertain": 2
+    },
+    "library_services": {
+      "cases": 4,
+      "correct": 2,
+      "false_supports": 0,
+      "uncertain": 1
+    },
+    "competition_rules": {
+      "cases": 4,
+      "correct": 2,
+      "false_supports": 0,
+      "uncertain": 1
+    },
+    "workspace_policy": {
+      "cases": 4,
+      "correct": 1,
+      "false_supports": 0,
+      "uncertain": 2
+    }
+  },
+  "backend": "hybrid",
+  "model": "cross-encoder/nli-deberta-v3-small",
+  "model_revision": "fa2804872c3b4bd748f38c0185cc85775361e735",
+  "false_contradictions": 1
+}

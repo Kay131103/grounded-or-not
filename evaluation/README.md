@@ -35,6 +35,7 @@ Metrics:
 
 - Accuracy: exact four-way label matches / all cases.
 - False supports: predictions of supported whose expected label is something else.
+- False contradictions: predictions of contradicted whose expected label is something else.
 - Support precision: correct support predictions / all support predictions.
 - Support recall: correct support predictions / all expected supported cases.
 - Abstention rate: uncertain predictions / all cases (including expected uncertainty).
@@ -53,3 +54,16 @@ updated where recognized changes now receive unsupported rather than uncertain.
 
 For a stronger follow-up, have someone independently write a larger blind set,
 freeze the implementation, run it once, and report the same metrics and errors.
+
+## Broader document experiment
+
+`documents.json` adds ten multi-paragraph policy documents and 40 labeled claims.
+`validation-documents.json` adds five later documents and 20 claims. Use
+`--documents` instead of `--cases` with the evaluator; add `--backend hybrid` for
+the optional downloaded local model. Reports include per-domain counts.
+
+The later set was run after freezing inference behavior and was not used for
+further tuning. It is still agent-authored, not independently authored. See
+[the semantic experiment](../SEMANTIC.md) for the weak validation result and why
+the optional model is explicitly experimental. The earlier per-case development
+scores should not be substituted for these broader-document results.

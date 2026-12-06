@@ -275,6 +275,19 @@ class CheckerTests(unittest.TestCase):
         self.assertEqual(report["abstention_rate"], 0.5)
         self.assertEqual(len(report["errors"]), 2)
 
+    def test_evaluation_reports_false_contradictions(self):
+        report = evaluate([{"id": "error", "domain": "test", "reference": "Guests cannot export data.",
+                            "answer": "Guests can export data.", "expected": "not_supported"}])
+        self.assertEqual(report["false_contradictions"], 1)
+
+    def test_document_manifest_cli(self):
+        result = subprocess.run([sys.executable, "-m", "grounded.evaluate", "--documents",
+                                 "evaluation/validation-documents.json"], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["cases"], 20)
+        self.assertEqual(len(report["domains"]), 5)
+
     def test_evaluation_fixture_is_valid_and_has_multiple_domains(self):
         cases = json.loads((ROOT / "evaluation/cases.json").read_text(encoding="utf-8"))
         self.assertEqual(len({c["id"] for c in cases}), len(cases))

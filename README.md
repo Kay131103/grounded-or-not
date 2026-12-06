@@ -1,6 +1,7 @@
 # Grounded or not
 
-A dependency-free checker for grounding AI answers in a reference document.
+A rule-based checker for grounding AI answers in a reference document, with an
+optional experimental local-model fallback.
 It returns a verdict, quoted evidence, and a reason for each sentence-like claim.
 The rules work across subjects; there are no special branches for refunds,
 returns, shipping, or other policy topics. This is a conservative prototype,
@@ -8,7 +9,8 @@ not a general natural-language inference model.
 
 ## Run it
 
-Requires **Python 3.10+**. No installation, API keys, network access, or model downloads.
+The default backend requires **Python 3.10+**. No installation, API keys, network
+access, or model downloads are needed for this backend.
 From the repository directory:
 
 ```sh
@@ -22,7 +24,23 @@ python -m unittest discover -s tests -v
 python -m grounded.evaluate
 python -m grounded.evaluate --cases evaluation/challenge.json
 python -m grounded.evaluate --cases examples/equipment-loans/expected.json --reference examples/equipment-loans/policy.txt
+python -m grounded.evaluate --documents evaluation/documents.json
 ```
+
+## Does it work on most documents?
+
+**That has not been demonstrated.** A broader set of ten policy documents exposed
+poor rule coverage: 9/40 labels matched. An optional local NLI model improved that
+to 27/40, but a subsequent five-document check scored only 9/20 (rules: 1/20).
+Many remaining cases abstain, and some are misclassified. Zero observed false
+support on these small sets is not a guarantee. All documents are fictional and
+agent-authored, not an independent production benchmark.
+
+The later five-document cases were evaluated after freezing the implementation;
+their failures were retained without further rule/threshold tuning. Keep the
+model backend experimental. See [setup, results, and limitations](SEMANTIC.md).
+This project is a transparent take-home prototype, not a validated general-purpose
+document checker. Inputs are extracted English text, not PDF/DOCX files or tables.
 
 ## What the verdicts mean
 
@@ -173,7 +191,7 @@ A subsequent [equipment-loan policy](examples/equipment-loans/policy.txt) scored
 phrases, inspection inflections, and currency quantities. Its unchanged labels,
 baseline, and detailed results are saved in that directory. It is now a regression
 set used for tuning, **not independent validation**. The older evaluations remain
-31/32 and 20/24. All 29 unit tests pass, including nearby negative counterexamples.
+31/32 and 20/24. Regression tests include nearby negative counterexamples.
 
 ## Limitations and next improvement
 
@@ -227,7 +245,10 @@ exit 2. Evaluation exits 0 when its report is generated, even when it reports mi
 - `grounded/language.py`: grammatical roles, inflections, and simple conjunctions.
 - `grounded/__main__.py`: file input, JSON output, CLI status codes.
 - `grounded/evaluate.py`: evaluation metrics and mismatch reporting.
+- `grounded/semantic.py`: experimental local-model fallback and decision guards.
+- `grounded/download_model.py`: explicit download of the pinned optional model.
 - `tests/test_checker.py`: regression and CLI tests.
 - `evaluation/`: labeled cases and evaluation documentation.
 
-Built with Codex. All examples are fictional; only the Python standard library is used.
+Built with Codex. All examples are fictional. The default backend uses only the
+Python standard library; the experimental backend has separate optional dependencies.

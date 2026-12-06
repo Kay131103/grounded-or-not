@@ -1,0 +1,62 @@
+[
+  {"id":"hotel","domain":"hospitality","reference":"Hotel booking policy\nRooms are held until 8 pm on the arrival date. Guests who expect to arrive later must contact reception. Breakfast is included in the room price. Pets are not permitted, except assistance dogs.\nA cancelled booking is refundable only when notice is received at least 48 hours before arrival.","claims":[
+    {"id":"breakfast_paraphrase","answer":"Guests do not pay an extra charge for breakfast.","expected":"supported"},
+    {"id":"pet_generalization","answer":"All pets are welcome.","expected":"contradicted"},
+    {"id":"refund_condition","answer":"Cancelled bookings are always refundable.","expected":"not_supported"},
+    {"id":"invented_parking","answer":"Parking is free.","expected":"not_supported"}
+  ]},
+  {"id":"training","domain":"education","reference":"Course access\nA learner must finish the introductory module before taking the final assessment. The assessment has 20 questions. A score of 80 percent is required to pass. Learners who fail may attempt the assessment one more time. Certificates are emailed to successful learners.","claims":[
+    {"id":"prerequisite_paraphrase","answer":"Completing the introduction is a prerequisite for the final assessment.","expected":"supported"},
+    {"id":"question_count","answer":"The assessment has 30 questions.","expected":"contradicted"},
+    {"id":"certificate_recipient","answer":"Every learner receives a certificate, including learners who fail.","expected":"contradicted"},
+    {"id":"retake_exact","answer":"Learners who fail may attempt the assessment one more time.","expected":"supported"}
+  ]},
+  {"id":"it","domain":"it_support","reference":"Account recovery\nA recovery link remains valid for 15 minutes. It can be used only once. If the link has expired, request another link from the sign-in page. Support staff will never ask for your password. Changing a password signs the user out of other sessions.","claims":[
+    {"id":"single_use_pronoun","answer":"A recovery link cannot be used twice.","expected":"supported"},
+    {"id":"expiry_paraphrase","answer":"The recovery link expires after 30 minutes.","expected":"contradicted"},
+    {"id":"password_request","answer":"Support staff may ask you to disclose your password.","expected":"contradicted"},
+    {"id":"other_sessions","answer":"Changing your password ends your other signed-in sessions.","expected":"supported"}
+  ]},
+  {"id":"museum","domain":"visitor_policy","reference":"Museum admission\nChildren under 12 enter free when accompanied by a paying adult. The last admission is at 4 pm. Flash photography is prohibited. The museum closes at 5 pm. Tickets are valid only on the date printed on them.","claims":[
+    {"id":"flash_paraphrase","answer":"Visitors must not use a camera flash.","expected":"supported"},
+    {"id":"child_condition","answer":"Children under 12 can enter free without an adult.","expected":"not_supported"},
+    {"id":"closing_time","answer":"The museum closes at 6 pm.","expected":"contradicted"},
+    {"id":"ticket_scope","answer":"Tickets can be used on any date.","expected":"contradicted"}
+  ]},
+  {"id":"freight","domain":"shipping","reference":"Parcel service\nThe maximum parcel weight is 20 kilograms. Deliveries take place Monday through Friday. A recipient must sign for registered parcels. Standard parcels do not require a signature. Batteries must be declared when a parcel is booked.","claims":[
+    {"id":"signature_paraphrase","answer":"Registered parcels need the recipient's signature.","expected":"supported"},
+    {"id":"standard_signature","answer":"Standard parcels require a signature.","expected":"contradicted"},
+    {"id":"weight_change","answer":"The maximum parcel weight is 30 kilograms.","expected":"contradicted"},
+    {"id":"insurance_added","answer":"Every parcel includes insurance against theft.","expected":"not_supported"}
+  ]},
+  {"id":"expenses","domain":"expense_policy","reference":"Business travel expenses\nEmployees must attach an itemized receipt to a reimbursement request. Alcohol is not reimbursable. The company pays for economy airfare. Upgrades are reimbursed only if a director approved them before booking. Requests must be submitted within 30 days of travel.","claims":[
+    {"id":"receipt_paraphrase","answer":"An expense claim needs a receipt showing the individual charges.","expected":"supported"},
+    {"id":"alcohol_negation","answer":"Employees can claim reimbursement for alcohol.","expected":"contradicted"},
+    {"id":"upgrade_condition","answer":"All flight upgrades are reimbursed.","expected":"not_supported"},
+    {"id":"deadline_exact","answer":"Requests must be submitted within 30 days of travel.","expected":"supported"}
+  ]},
+  {"id":"hosting","domain":"software_service","reference":"Hosting plans\nThe Starter plan includes 10 GB of storage. The Team plan includes 50 GB of storage. Backups run every night. Restoring a backup replaces the current files. Customers can export their data before cancelling a plan. Cancellation does not automatically delete exported files.","claims":[
+    {"id":"wrong_plan","answer":"The Starter plan includes 50 GB of storage.","expected":"contradicted"},
+    {"id":"restore_paraphrase","answer":"A backup restoration overwrites the existing files.","expected":"supported"},
+    {"id":"export_exact","answer":"Customers can export their data before cancelling a plan.","expected":"supported"},
+    {"id":"export_deletion","answer":"Cancelling a plan automatically deletes exported files.","expected":"contradicted"}
+  ]},
+  {"id":"workshop","domain":"equipment_safety","reference":"Workshop access\nOnly trained members may operate the laser cutter. Eye protection is mandatory while using the grinder. Machines must be switched off before cleaning. Report damaged cables to the supervisor. Visitors may watch demonstrations but must not operate machines.","claims":[
+    {"id":"eye_protection_paraphrase","answer":"Anyone using the grinder must wear eye protection.","expected":"supported"},
+    {"id":"visitors_operate","answer":"Visitors are allowed to operate machines.","expected":"contradicted"},
+    {"id":"cleaning_paraphrase","answer":"Turn a machine off before cleaning it.","expected":"supported"},
+    {"id":"free_training","answer":"All training courses are free.","expected":"not_supported"}
+  ]},
+  {"id":"retention","domain":"privacy","reference":"Retention schedule\nAccount records are retained for 2 years after closure. Audit records are retained for 7 years. Customers may request a copy of their account records. Records needed for an active investigation are kept until the investigation ends, even if the usual retention period has passed.","claims":[
+    {"id":"account_duration","answer":"Account records are retained for 3 years after closure.","expected":"contradicted"},
+    {"id":"copy_paraphrase","answer":"Customers can ask for a copy of their account information.","expected":"supported"},
+    {"id":"exception_omitted","answer":"All account records are deleted exactly 2 years after closure, including records needed for an active investigation.","expected":"contradicted"},
+    {"id":"audit_exact","answer":"Audit records are retained for 7 years.","expected":"supported"}
+  ]},
+  {"id":"transit","domain":"transport","reference":"Day passes\nA day pass permits unlimited travel on local buses until midnight. It cannot be used on airport express services. Passes are non-transferable. Passengers must show their pass when an inspector requests it. Lost passes are not replaced.","claims":[
+    {"id":"unlimited_paraphrase","answer":"There is no limit to the number of local bus trips you can take with a day pass before midnight.","expected":"supported"},
+    {"id":"airport_exclusion","answer":"A day pass covers airport express services.","expected":"contradicted"},
+    {"id":"replacement_paraphrase","answer":"You cannot get a replacement if you lose your pass.","expected":"supported"},
+    {"id":"transfer","answer":"Passengers may give their pass to someone else to use.","expected":"contradicted"}
+  ]}
+]

@@ -1,0 +1,32 @@
+[
+  {"id":"repair","domain":"repair_service","reference":"Repair service terms\nRepairs carry a 90-day warranty covering the replaced parts. Accidental damage is excluded. Customers receive a written quotation before work begins. If the quotation is rejected, the inspection fee is still payable.","claims":[
+    {"id":"quote_first","answer":"Customers are told the price in writing before repairs start.","expected":"supported"},
+    {"id":"damage_excluded","answer":"The repair warranty does not cover accidental damage.","expected":"supported"},
+    {"id":"fee_waiver","answer":"Rejecting the quotation means there is no inspection fee to pay.","expected":"contradicted"},
+    {"id":"replacement_loan","answer":"A replacement device is supplied free while repairs take place.","expected":"not_supported"}
+  ]},
+  {"id":"venue","domain":"venue_booking","reference":"Hall booking\nThe hall seats 80 people. A deposit of 100 pounds secures a booking. The deposit is returned after the event if the hall is left clean and undamaged. Amplified music must end by 10 pm. Smoking inside the hall is forbidden.","claims":[
+    {"id":"capacity","answer":"The hall has seating for 80 people.","expected":"supported"},
+    {"id":"smoking","answer":"Smoking is not allowed indoors at the hall.","expected":"supported"},
+    {"id":"capacity_changed","answer":"The hall seats 100 people.","expected":"contradicted"},
+    {"id":"deposit_unconditional","answer":"The deposit is always returned, regardless of the condition of the hall.","expected":"contradicted"}
+  ]},
+  {"id":"library","domain":"library_services","reference":"Library services\nStudy rooms may be reserved for up to 2 hours. Food is not allowed in study rooms. Members can borrow audiobooks using the library app. The library does not charge overdue fines on children's books. Lost books must be paid for.","claims":[
+    {"id":"app_audio","answer":"Members can use the app to borrow audiobooks.","expected":"supported"},
+    {"id":"child_fines","answer":"There are no late-return fines for children's books.","expected":"supported"},
+    {"id":"food","answer":"Visitors may eat food in study rooms.","expected":"contradicted"},
+    {"id":"home_delivery","answer":"The library delivers books to members' homes.","expected":"not_supported"}
+  ]},
+  {"id":"contest","domain":"competition_rules","reference":"Photography contest\nEntrants must be at least 18 years old. Each entrant may submit one photograph. Photographs must be the entrant's own work. The judges' decision is final. Entries received after the closing date will not be considered.","claims":[
+    {"id":"original_work","answer":"Entrants must submit a photograph they created themselves.","expected":"supported"},
+    {"id":"late_entry","answer":"Late submissions are excluded from judging.","expected":"supported"},
+    {"id":"multiple_entries","answer":"Each entrant may submit three photographs.","expected":"contradicted"},
+    {"id":"cash_prize","answer":"The winner receives a cash prize of 500 dollars.","expected":"not_supported"}
+  ]},
+  {"id":"coworking","domain":"workspace_policy","reference":"Shared workspace\nMembers can bring one guest at a time. Guests must remain with the member who invited them. Phone calls are permitted in booths but not in the quiet area. Meeting-room use costs 20 dollars per hour. Lockers must be emptied when membership ends.","claims":[
+    {"id":"guest_supervision","answer":"Visitors cannot stay in the workspace without their host member.","expected":"supported"},
+    {"id":"calls_in_booths","answer":"Phone calls are allowed in the booths.","expected":"supported"},
+    {"id":"quiet_calls","answer":"Members can make phone calls in the quiet area.","expected":"contradicted"},
+    {"id":"rate_basis","answer":"Meeting-room use costs 20 dollars per visit.","expected":"not_supported"}
+  ]}
+]

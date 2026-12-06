@@ -1,0 +1,74 @@
+{
+  "cases": 32,
+  "correct": 31,
+  "accuracy": 0.96875,
+  "false_supports": 0,
+  "support_precision": 1.0,
+  "support_recall": 0.8888888888888888,
+  "abstention_rate": 0.125,
+  "confusion_matrix": {
+    "supported": {
+      "supported": 8,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 1
+    },
+    "contradicted": {
+      "supported": 0,
+      "contradicted": 8,
+      "not_supported": 0,
+      "uncertain": 0
+    },
+    "not_supported": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 12,
+      "uncertain": 0
+    },
+    "uncertain": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 3
+    }
+  },
+  "errors": [
+    {
+      "id": "shipping_paraphrase",
+      "domain": "shipping",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "local_abstention"
+    }
+  ],
+  "domains": {
+    "shipping": {
+      "cases": 8,
+      "correct": 7,
+      "false_supports": 0,
+      "uncertain": 1
+    },
+    "subscriptions": {
+      "cases": 8,
+      "correct": 8,
+      "false_supports": 0,
+      "uncertain": 0
+    },
+    "account_access": {
+      "cases": 8,
+      "correct": 8,
+      "false_supports": 0,
+      "uncertain": 1
+    },
+    "storage": {
+      "cases": 8,
+      "correct": 8,
+      "false_supports": 0,
+      "uncertain": 2
+    }
+  },
+  "backend": "hybrid",
+  "model": "cross-encoder/nli-deberta-v3-small",
+  "model_revision": "fa2804872c3b4bd748f38c0185cc85775361e735",
+  "false_contradictions": 0
+}

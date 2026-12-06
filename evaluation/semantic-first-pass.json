@@ -1,0 +1,455 @@
+{
+  "documents": {
+    "cases": 40,
+    "correct": 18,
+    "accuracy": 0.45,
+    "false_supports": 0,
+    "support_precision": 1.0,
+    "support_recall": 0.29411764705882354,
+    "abstention_rate": 0.225,
+    "confusion_matrix": {
+      "supported": {
+        "supported": 5,
+        "contradicted": 0,
+        "not_supported": 7,
+        "uncertain": 5
+      },
+      "contradicted": {
+        "supported": 0,
+        "contradicted": 10,
+        "not_supported": 4,
+        "uncertain": 3
+      },
+      "not_supported": {
+        "supported": 0,
+        "contradicted": 2,
+        "not_supported": 3,
+        "uncertain": 1
+      },
+      "uncertain": {
+        "supported": 0,
+        "contradicted": 0,
+        "not_supported": 0,
+        "uncertain": 0
+      }
+    },
+    "errors": [
+      {
+        "id": "hotel_breakfast_paraphrase",
+        "domain": "hospitality",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "local_abstention"
+      },
+      {
+        "id": "hotel_refund_condition",
+        "domain": "hospitality",
+        "expected": "not_supported",
+        "predicted": "contradicted",
+        "reason_code": "local_contradiction"
+      },
+      {
+        "id": "training_prerequisite_paraphrase",
+        "domain": "education",
+        "expected": "supported",
+        "predicted": "not_supported",
+        "reason_code": "local_neutral"
+      },
+      {
+        "id": "training_question_count",
+        "domain": "education",
+        "expected": "contradicted",
+        "predicted": "not_supported",
+        "reason_code": "local_neutral"
+      },
+      {
+        "id": "training_certificate_recipient",
+        "domain": "education",
+        "expected": "contradicted",
+        "predicted": "not_supported",
+        "reason_code": "local_neutral"
+      },
+      {
+        "id": "it_single_use_pronoun",
+        "domain": "it_support",
+        "expected": "supported",
+        "predicted": "not_supported",
+        "reason_code": "local_neutral"
+      },
+      {
+        "id": "it_expiry_paraphrase",
+        "domain": "it_support",
+        "expected": "contradicted",
+        "predicted": "uncertain",
+        "reason_code": "local_abstention"
+      },
+      {
+        "id": "it_password_request",
+        "domain": "it_support",
+        "expected": "contradicted",
+        "predicted": "not_supported",
+        "reason_code": "local_neutral"
+      },
+      {
+        "id": "it_other_sessions",
+        "domain": "it_support",
+        "expected": "supported",
+        "predicted": "not_supported",
+        "reason_code": "local_neutral"
+      },
+      {
+        "id": "museum_flash_paraphrase",
+        "domain": "visitor_policy",
+        "expected": "supported",
+        "predicted": "not_supported",
+        "reason_code": "local_neutral"
+      },
+      {
+        "id": "museum_child_condition",
+        "domain": "visitor_policy",
+        "expected": "not_supported",
+        "predicted": "contradicted",
+        "reason_code": "local_contradiction"
+      },
+      {
+        "id": "freight_signature_paraphrase",
+        "domain": "shipping",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "local_abstention"
+      },
+      {
+        "id": "expenses_receipt_paraphrase",
+        "domain": "expense_policy",
+        "expected": "supported",
+        "predicted": "not_supported",
+        "reason_code": "local_neutral"
+      },
+      {
+        "id": "expenses_alcohol_negation",
+        "domain": "expense_policy",
+        "expected": "contradicted",
+        "predicted": "not_supported",
+        "reason_code": "local_neutral"
+      },
+      {
+        "id": "hosting_restore_paraphrase",
+        "domain": "software_service",
+        "expected": "supported",
+        "predicted": "not_supported",
+        "reason_code": "local_neutral"
+      },
+      {
+        "id": "workshop_eye_protection_paraphrase",
+        "domain": "equipment_safety",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "local_abstention"
+      },
+      {
+        "id": "workshop_cleaning_paraphrase",
+        "domain": "equipment_safety",
+        "expected": "supported",
+        "predicted": "not_supported",
+        "reason_code": "local_neutral"
+      },
+      {
+        "id": "workshop_free_training",
+        "domain": "equipment_safety",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "local_abstention"
+      },
+      {
+        "id": "transit_unlimited_paraphrase",
+        "domain": "transport",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "local_abstention"
+      },
+      {
+        "id": "transit_airport_exclusion",
+        "domain": "transport",
+        "expected": "contradicted",
+        "predicted": "uncertain",
+        "reason_code": "local_abstention"
+      },
+      {
+        "id": "transit_replacement_paraphrase",
+        "domain": "transport",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "local_abstention"
+      },
+      {
+        "id": "transit_transfer",
+        "domain": "transport",
+        "expected": "contradicted",
+        "predicted": "uncertain",
+        "reason_code": "local_abstention"
+      }
+    ],
+    "domains": {
+      "hospitality": {
+        "cases": 4,
+        "correct": 2,
+        "false_supports": 0,
+        "uncertain": 1
+      },
+      "education": {
+        "cases": 4,
+        "correct": 1,
+        "false_supports": 0,
+        "uncertain": 0
+      },
+      "it_support": {
+        "cases": 4,
+        "correct": 0,
+        "false_supports": 0,
+        "uncertain": 1
+      },
+      "visitor_policy": {
+        "cases": 4,
+        "correct": 2,
+        "false_supports": 0,
+        "uncertain": 0
+      },
+      "shipping": {
+        "cases": 4,
+        "correct": 3,
+        "false_supports": 0,
+        "uncertain": 1
+      },
+      "expense_policy": {
+        "cases": 4,
+        "correct": 2,
+        "false_supports": 0,
+        "uncertain": 0
+      },
+      "software_service": {
+        "cases": 4,
+        "correct": 3,
+        "false_supports": 0,
+        "uncertain": 0
+      },
+      "equipment_safety": {
+        "cases": 4,
+        "correct": 1,
+        "false_supports": 0,
+        "uncertain": 2
+      },
+      "privacy": {
+        "cases": 4,
+        "correct": 4,
+        "false_supports": 0,
+        "uncertain": 0
+      },
+      "transport": {
+        "cases": 4,
+        "correct": 0,
+        "false_supports": 0,
+        "uncertain": 4
+      }
+    }
+  },
+  "original": {
+    "cases": 32,
+    "correct": 31,
+    "accuracy": 0.96875,
+    "false_supports": 0,
+    "support_precision": 1.0,
+    "support_recall": 0.8888888888888888,
+    "abstention_rate": 0.125,
+    "confusion_matrix": {
+      "supported": {
+        "supported": 8,
+        "contradicted": 0,
+        "not_supported": 0,
+        "uncertain": 1
+      },
+      "contradicted": {
+        "supported": 0,
+        "contradicted": 8,
+        "not_supported": 0,
+        "uncertain": 0
+      },
+      "not_supported": {
+        "supported": 0,
+        "contradicted": 0,
+        "not_supported": 12,
+        "uncertain": 0
+      },
+      "uncertain": {
+        "supported": 0,
+        "contradicted": 0,
+        "not_supported": 0,
+        "uncertain": 3
+      }
+    },
+    "errors": [
+      {
+        "id": "shipping_paraphrase",
+        "domain": "shipping",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "local_abstention"
+      }
+    ],
+    "domains": {
+      "shipping": {
+        "cases": 8,
+        "correct": 7,
+        "false_supports": 0,
+        "uncertain": 1
+      },
+      "subscriptions": {
+        "cases": 8,
+        "correct": 8,
+        "false_supports": 0,
+        "uncertain": 0
+      },
+      "account_access": {
+        "cases": 8,
+        "correct": 8,
+        "false_supports": 0,
+        "uncertain": 1
+      },
+      "storage": {
+        "cases": 8,
+        "correct": 8,
+        "false_supports": 0,
+        "uncertain": 2
+      }
+    }
+  },
+  "challenge": {
+    "cases": 24,
+    "correct": 21,
+    "accuracy": 0.875,
+    "false_supports": 3,
+    "support_precision": 0.7272727272727273,
+    "support_recall": 1.0,
+    "abstention_rate": 0.0,
+    "confusion_matrix": {
+      "supported": {
+        "supported": 8,
+        "contradicted": 0,
+        "not_supported": 0,
+        "uncertain": 0
+      },
+      "contradicted": {
+        "supported": 0,
+        "contradicted": 3,
+        "not_supported": 0,
+        "uncertain": 0
+      },
+      "not_supported": {
+        "supported": 2,
+        "contradicted": 0,
+        "not_supported": 10,
+        "uncertain": 0
+      },
+      "uncertain": {
+        "supported": 1,
+        "contradicted": 0,
+        "not_supported": 0,
+        "uncertain": 0
+      }
+    },
+    "errors": [
+      {
+        "id": "compound_shared_condition",
+        "domain": "maintenance",
+        "expected": "not_supported",
+        "predicted": "supported",
+        "reason_code": "local_entailment"
+      },
+      {
+        "id": "no_clause_leak",
+        "domain": "workflow",
+        "expected": "uncertain",
+        "predicted": "supported",
+        "reason_code": "local_entailment"
+      },
+      {
+        "id": "different_tense",
+        "domain": "workflow",
+        "expected": "not_supported",
+        "predicted": "supported",
+        "reason_code": "local_entailment"
+      }
+    ],
+    "domains": {
+      "workflow": {
+        "cases": 15,
+        "correct": 13,
+        "false_supports": 2,
+        "uncertain": 0
+      },
+      "maintenance": {
+        "cases": 8,
+        "correct": 7,
+        "false_supports": 1,
+        "uncertain": 0
+      },
+      "retention": {
+        "cases": 1,
+        "correct": 1,
+        "false_supports": 0,
+        "uncertain": 0
+      }
+    }
+  },
+  "equipment": {
+    "cases": 12,
+    "correct": 11,
+    "accuracy": 0.9166666666666666,
+    "false_supports": 0,
+    "support_precision": 1.0,
+    "support_recall": 1.0,
+    "abstention_rate": 0.08333333333333333,
+    "confusion_matrix": {
+      "supported": {
+        "supported": 6,
+        "contradicted": 0,
+        "not_supported": 0,
+        "uncertain": 0
+      },
+      "contradicted": {
+        "supported": 0,
+        "contradicted": 4,
+        "not_supported": 0,
+        "uncertain": 0
+      },
+      "not_supported": {
+        "supported": 0,
+        "contradicted": 0,
+        "not_supported": 1,
+        "uncertain": 1
+      },
+      "uncertain": {
+        "supported": 0,
+        "contradicted": 0,
+        "not_supported": 0,
+        "uncertain": 0
+      }
+    },
+    "errors": [
+      {
+        "id": "invented_service",
+        "domain": "equipment_loans",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "local_abstention"
+      }
+    ],
+    "domains": {
+      "equipment_loans": {
+        "cases": 12,
+        "correct": 11,
+        "false_supports": 0,
+        "uncertain": 1
+      }
+    }
+  }
+}
