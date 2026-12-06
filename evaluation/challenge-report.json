@@ -1,0 +1,65 @@
+{
+  "cases": 24,
+  "correct": 20,
+  "accuracy": 0.8333333333333334,
+  "false_supports": 0,
+  "support_precision": 1.0,
+  "support_recall": 0.875,
+  "abstention_rate": 0.20833333333333334,
+  "confusion_matrix": {
+    "supported": {
+      "supported": 7,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 1
+    },
+    "contradicted": {
+      "supported": 0,
+      "contradicted": 3,
+      "not_supported": 0,
+      "uncertain": 0
+    },
+    "not_supported": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 9,
+      "uncertain": 3
+    },
+    "uncertain": {
+      "supported": 0,
+      "contradicted": 0,
+      "not_supported": 0,
+      "uncertain": 1
+    }
+  },
+  "errors": [
+    {
+      "id": "extra_modifier",
+      "domain": "workflow",
+      "expected": "not_supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "compound_shared_condition",
+      "domain": "maintenance",
+      "expected": "not_supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "unknown_synonym",
+      "domain": "workflow",
+      "expected": "supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    },
+    {
+      "id": "different_tense",
+      "domain": "workflow",
+      "expected": "not_supported",
+      "predicted": "uncertain",
+      "reason_code": "unresolved_wording"
+    }
+  ]
+}

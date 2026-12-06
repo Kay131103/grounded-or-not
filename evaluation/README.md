@@ -8,6 +8,14 @@ The four domains deliberately differ from the store-returns example used in the
 three basic fixtures. Nevertheless, these cases were authored and inspected during
 development; they are not a held-out test of real-world generalization.
 
+`challenge.json` adds 24 cases. They were authored before the latest language
+implementation, then inspected while developing it. This is another development
+set, not a blind benchmark. Run it with:
+
+```sh
+python -m grounded.evaluate --cases evaluation/challenge.json
+```
+
 Labels use these conventions:
 
 - Supported: the document establishes the whole claim, including a reasonable
@@ -32,10 +40,16 @@ Metrics:
 - Abstention rate: uncertain predictions / all cases (including expected uncertainty).
 - Confusion matrix: rows are expected labels; columns are predictions.
 
-The checked-in `report.json` records the current output. Its 6/6 support precision
-has a very small denominator and must not be treated as a general accuracy claim.
-The ten mismatches are part of the result: three missed paraphrases and seven
-unsupported cases on which the engine abstains.
+The checked-in `report.json` and `challenge-report.json` record the current output.
+The original set scores 31/32; the challenge set scores 20/24. Support precision
+is 8/8 and 7/7 respectively, with very small denominators; these are not general
+accuracy claims. Two paraphrases and three unsupported cases still cause abstention.
+
+`baseline.json` records both sets against the prior engine (commit `610ac1c`),
+before the latest grammar changes: 22/32 on the original set and 1/24 on the
+challenge set. The prior engine abstained on every challenge case. No original
+evaluation labels were changed in this revision. Regression expectations were
+updated where recognized changes now receive unsupported rather than uncertain.
 
 For a stronger follow-up, have someone independently write a larger blind set,
 freeze the implementation, run it once, and report the same metrics and errors.

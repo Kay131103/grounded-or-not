@@ -20,15 +20,16 @@ Run the tests and the separate evaluation:
 ```sh
 python -m unittest discover -s tests -v
 python -m grounded.evaluate
+python -m grounded.evaluate --cases evaluation/challenge.json
 ```
 
 ## What the verdicts mean
 
 | Verdict | Meaning |
 | --- | --- |
-| `supported` | The entire statement matches after limited normalization, or aligned quantities are equivalent. |
+| `supported` | All recognized roles, modality, conditions, and quantities align; simple compounds require support for every component. |
 | `contradicted` | Aligned statements have opposite polarity or incompatible numerical quantities. |
-| `not_supported` | No lexical evidence was found, or a matching rule has a condition the answer omitted. |
+| `not_supported` | Evidence is absent, or a recognized claim changes roles, modality, requirements, or conditions. |
 | `uncertain` | Related text exists, but the checker cannot establish the relationship; also used for conflicting references. |
 
 **Unsupported does not mean false. Uncertain means the engine is abstaining.**
@@ -57,6 +58,11 @@ Answer: `Passwords expire every 30 days.`
 The CLI wraps results in `claims` and includes counts in `summary`. Evidence
 contains original text and 1-based statement numbers. On an uncertain result,
 evidence is a candidate for inspection, **not proof**. No candidate yields `null`.
+Simple compound claims also include `components`, each with its own verdict and
+evidence. The parent is supported only if every component is supported. A
+contradicted component makes the parent contradicted; otherwise an unsupported
+component takes priority over uncertainty. Evidence always quotes the original
+reference, including when a component was extracted from a longer sentence.
 
 ## Core logic
 
@@ -65,7 +71,7 @@ Reference + answer
         |
 Split into statements
         |
-Normalize limited equivalent phrases; preserve word order
+Normalize limited phrases; extract actor/action/object
         |
 Extract trailing conditions, negation, and quantities
         |
@@ -77,15 +83,22 @@ Retrieve related evidence by word overlap, then abstain
 ```
 
 1. **Statement splitting.** Split newlines, bullets, sentence endings, and
-   semicolons. Preserve conjunctions because splitting them carelessly can lose
-   negation or conditions. Decimal points inside numbers are preserved.
+   semicolons. Expand simple positive conjunctions, retaining a shared subject
+   and modality. Leave conditional, negative, alternative, and other complex
+   conjunctions intact. Decimal points inside numbers are preserved.
 2. **Canonicalization.** Expand contractions and a small set of equivalent phrases:
    `are allowed to` → `can`, `are required to` → `must`, `mandatory` → `required`.
    In this customer-support setting, `you` refers to `customers`, and sentence-initial
    `Customers may` is treated as permission. Other roles remain distinct.
+   Recurring adverbs such as `monthly` align with `each month`. These rewrites
+   do not apply to adjectives such as `a monthly report`.
 3. **Generic fact alignment.** Replace recognized quantities with ordered placeholders.
-   Everything else in the statement must still match. This preserves who does what
-   to whom; reordered words and added clauses do not qualify as support.
+   A small verb-inflection lexicon recognizes actor, action, object, modality, and
+   negation in active/passive statements. `A manager must approve expenses` aligns
+   with `Expenses must be approved by a manager` and `Expenses require a manager's
+   approval`. Changed actors or objects are unsupported. General policy nouns can
+   support a corresponding `your` instance; the reverse generalization is rejected.
+   Unrecognized syntax falls back to literal alignment or abstention.
 4. **Quantities.** Compare exact values and ranges using `Decimal`. Convert fixed
    minutes/hours/days/weeks; keep business days, months, years, and storage units
    separate. `48 hours` equals `2 days`. `3–5 minutes` conflicts with `8–10 minutes`.
@@ -93,12 +106,15 @@ Retrieve related evidence by word overlap, then abstain
    uncertainty rather than a guessed contradiction.
 5. **Conditions and negation.** Preserve trailing `if`, `unless`, `after`, `before`,
    `only if`, `only when`, and `provided that` clauses. Missing conditions are
-   unsupported. Different conditions are uncertain. Simple explicit negation can
+   unsupported. Changed conditions are also unsupported, rather than presumed false.
+   Simple explicit negation can
    contradict an otherwise identical statement; complex logical scope abstains.
 6. **Reference conflicts.** If one statement supports a claim and another explicitly
    contradicts it under the same conditions, return `uncertain` with both quotes.
 7. **Fallback retrieval.** Light stemming and word overlap retrieve up to two
-   candidate statements. They never establish support or contradiction.
+   candidate statements. They never establish support or contradiction. If the
+   retrieved statements and claim all parse but describe different actions, the
+   claim is unsupported; otherwise unfamiliar wording remains uncertain.
 
 ## Examples and tests
 
@@ -108,43 +124,51 @@ The three original cases use a fictional [store policy](examples/policy.txt):
 | --- | --- |
 | [supported.txt](examples/supported.txt) | Three supported claims, including permission/contraction normalization. |
 | [unsupported.txt](examples/unsupported.txt) | Two services absent from the reference. |
-| [mixed.txt](examples/mixed.txt) | One supported, one contradicted, two uncertain claims. |
+| [mixed.txt](examples/mixed.txt) | One supported, one contradicted, one unsupported, one uncertain claim. |
 
 The tests cover the examples, role and word-order changes, added clauses,
 conditions, permissions versus obligations, exact quantities, unit conversions,
 overlapping ranges, reference conflicts, questions, decimals, and CLI errors.
 The same numerical tests run against different subjects and values to check that
-the engine does not depend on a particular policy topic.
+the engine does not depend on a particular policy topic. Active/passive tests also
+vary actors and verbs, then swap roles or add negation to probe false matches.
 
 ## Evaluation: successes and failures
 
-[32 hand-labeled cases](evaluation/cases.json) cover shipping, subscriptions,
-account access, and storage. These are authored development examples, **not an
-independent or blind benchmark**. They were inspected during development. Labels
-represent the expected relationship, not the desired output of the implementation;
-misses are retained. See [evaluation notes](evaluation/README.md).
+[32 original cases](evaluation/cases.json) cover shipping, subscriptions,
+account access, and storage. [24 additional challenge cases](evaluation/challenge.json)
+cover active/passive voice, compound claims, roles, scope, and misleading modifiers.
+The challenge labels were written before the latest language-rule changes, but
+both sets were inspected during development: **neither is an independent or blind
+benchmark**. Original evaluation labels were not changed to improve scores.
+See [evaluation notes](evaluation/README.md).
 
-Current results, reproducible with `python -m grounded.evaluate`:
+Current results, reproducible with the two evaluation commands above:
 
-| Metric | Result |
-| --- | --- |
-| Correct four-way labels | 22 / 32 (68.75%) |
-| False `supported` verdicts | 0 / 32 |
-| Support precision | 6 / 6 |
-| Support recall | 6 / 9 (66.67%) |
-| Engine abstentions (`uncertain`) | 13 / 32 (40.625%) |
+| Metric | Original cases | Challenge cases |
+| --- | --- | --- |
+| Correct four-way labels before this revision | 22 / 32 | 1 / 24 |
+| Correct four-way labels now | 31 / 32 (96.875%) | 20 / 24 (83.33%) |
+| False `supported` verdicts | 0 | 0 |
+| Support precision | 8 / 8 | 7 / 7 |
+| Support recall | 8 / 9 | 7 / 8 |
+| Engine abstentions (`uncertain`) | 4 / 32 | 5 / 24 |
 
-Zero false support on six support predictions is **not** evidence of general
-reliability. All three missed supported claims are paraphrases. Seven cases labeled
-unsupported receive uncertainty instead. The evaluation prints the full confusion
-matrix and every mismatch; passing unit tests does not make those misses disappear.
+Zero false support on just 15 support predictions is **not** evidence of general
+reliability. Five misses remain: two paraphrases and three unsupported cases that
+receive uncertainty. The evaluation prints the full confusion matrix and every
+mismatch. [Baseline results](evaluation/baseline.json) preserve the prior engine's
+outputs so progress is visible rather than inferred from passing unit tests.
 
 ## Limitations and next improvement
 
-- Novel paraphrases frequently abstain. For example, `Subscriptions renew monthly`
-  and `Your subscription renews each month` are not proven equivalent.
-- Sentence-like claims are not fully atomic. Multiple assertions in one sentence
-  can receive a single uncertainty verdict. Abbreviations and complex punctuation
+- Novel paraphrases still abstain: `Orders leave our warehouse` versus `We dispatch
+  orders`, or `approve` versus `authorize`, are not treated as automatic synonyms.
+- The actor/action/object grammar has a bounded verb lexicon and simplified noun
+  inflection. It does not understand arbitrary syntax, proper-name inflection, or
+  cross-sentence pronouns. Its general-to-personal inference assumes policy prose.
+- Sentence-like claims are not fully atomic. Complex conjunctions can still receive
+  a single uncertainty verdict. Abbreviations and complex punctuation
   can confuse splitting; there is no pronoun or table interpretation.
 - Quantities are treated as exact unless a recognized bound/range says otherwise.
   Natural-language approximations, calendars, currencies, and thousands separators
@@ -153,15 +177,16 @@ matrix and every mismatch; passing unit tests does not make those misses disappe
   contradictions can be missed. Differing categorical values are not automatically
   considered mutually exclusive.
 - Matching a sentence does not guarantee consistency with every unparsed exception
-  elsewhere in the document. Rules are not combined across sentences.
-- A changed time origin is uncertain, not automatically contradictory: both events
+  elsewhere in the document. Separate statements may support separate components,
+  but there is no general multi-step inference across sentences.
+- A changed time origin is unsupported, not automatically contradictory: both events
   might occur at the same time. Different permissions can also coexist.
 - Required-fact omissions are not scored without a customer question or explicit
   checklist. Only conditions omitted from aligned claims are flagged.
 
-**What I would change next:** improve clause extraction and role-preserving
-paraphrase handling, then evaluate on an independently written set before claiming
-better accuracy. If adding a local entailment model, keep this evidence contract
+**What I would change next:** evaluate on an independently written set before
+expanding the grammar further. Broader paraphrases are the next capability gap;
+if adding a local entailment model, keep this evidence contract
 and evaluate its false-support rate rather than trusting its confidence scores.
 
 ## Python interface and exit codes
@@ -184,6 +209,7 @@ exit 2. Evaluation exits 0 when its report is generated, even when it reports mi
 ## Files
 
 - `grounded/checker.py`: normalization, fact alignment, comparison, evidence.
+- `grounded/language.py`: grammatical roles, inflections, and simple conjunctions.
 - `grounded/__main__.py`: file input, JSON output, CLI status codes.
 - `grounded/evaluate.py`: evaluation metrics and mismatch reporting.
 - `tests/test_checker.py`: regression and CLI tests.

@@ -19,7 +19,7 @@ class CheckerTests(unittest.TestCase):
 
     def test_required_examples(self):
         cases = {"supported": ["supported"] * 3, "unsupported": ["not_supported"] * 2,
-                 "mixed": ["supported", "uncertain", "contradicted", "uncertain"]}
+                 "mixed": ["supported", "uncertain", "contradicted", "not_supported"]}
         for name, expected in cases.items():
             with self.subTest(case=name):
                 results = check_answer(POLICY, (ROOT / f"examples/{name}.txt").read_text(encoding="utf-8"))
@@ -42,7 +42,7 @@ class CheckerTests(unittest.TestCase):
             ("Processing takes exactly 2 hours.", "Processing takes 2 hours.", "supported"),
             ("Processing takes 1-2 hours.", "Processing takes 3-4 hours.", "contradicted"),
             ("Processing takes 1-3 hours.", "Processing takes 2-4 hours.", "uncertain"),
-            ("Processing takes 2 business days.", "Processing takes 48 hours.", "uncertain"),
+            ("Processing takes 2 business days.", "Processing takes 48 hours.", "not_supported"),
             ("Processing takes 1 month.", "Processing takes 30 days.", "uncertain"),
             ("Processing finishes within 5 days.", "Processing finishes within 3 days.", "uncertain"),
             ("Customers can upload 5 files.", "You can upload 3 files.", "uncertain"),
@@ -59,7 +59,7 @@ class CheckerTests(unittest.TestCase):
             ("Customers are required to verify identity.", "You must verify identity.", "supported"),
             ("Identity verification is mandatory.", "Identity verification is optional.", "contradicted"),
             ("Subscriptions do not renew automatically.", "Subscriptions renew automatically.", "contradicted"),
-            ("Customers can delete records.", "You must delete records.", "uncertain"),
+            ("Customers can delete records.", "You must delete records.", "not_supported"),
             ("All guests can export records.", "Not all guests can export records.", "uncertain"),
         ]
         for reference, answer, expected in cases:
@@ -75,18 +75,88 @@ class CheckerTests(unittest.TestCase):
                 result = check_answer(reference, "You can close accounts.")[0]
                 self.assertEqual((result["verdict"], result["reason_code"]), ("not_supported", "missing_condition"))
         self.assertEqual(self.verdict("Access expires 7 days after signup.",
-                                      "Access expires 7 days after cancellation."), "uncertain")
+                                      "Access expires 7 days after cancellation."), "not_supported")
 
     def test_overlap_and_word_order_are_not_proof(self):
-        for reference, answer in [
-            ("Admins approve customers.", "Customers approve admins."),
-            ("Admins can delete records.", "Customers can delete records."),
-            ("A receipt or order number is required.", "A receipt and order number is required."),
-            ("Customers can cancel online.", "Customers can cancel online and get a bonus."),
-            ("Customers can return unused items.", "Customers can return items."),
+        for reference, answer, expected in [
+            ("Admins approve customers.", "Customers approve admins.", "not_supported"),
+            ("Admins can delete records.", "Customers can delete records.", "not_supported"),
+            ("A receipt or order number is required.", "A receipt and order number is required.", "not_supported"),
+            ("Customers can cancel online.", "Customers can cancel online and get a bonus.", "uncertain"),
+            ("Customers can return unused items.", "Customers can return items.", "not_supported"),
         ]:
             with self.subTest(answer=answer):
-                self.assertEqual(self.verdict(reference, answer), "uncertain")
+                self.assertEqual(self.verdict(reference, answer), expected)
+
+    def test_active_passive_preserves_roles_and_negation(self):
+        for actor, other in [("a manager", "a customer"), ("an auditor", "a clerk"), ("Alice", "Bob")]:
+            for verb, participle in [("approve", "approved"), ("verify", "verified"), ("review", "reviewed")]:
+                reference = f"{actor} must {verb} records."
+                with self.subTest(actor=actor, verb=verb):
+                    self.assertEqual(self.verdict(reference, f"Records must be {participle} by {actor}."), "supported")
+                    self.assertEqual(self.verdict(reference, f"Records must be {participle} by {other}."), "not_supported")
+                    self.assertEqual(self.verdict(reference, f"Records must not be {participle} by {actor}."), "contradicted")
+                    self.assertEqual(self.verdict(reference, f"{actor} must be {participle} by records."), "not_supported")
+
+    def test_nominal_requirements_keep_modality_and_actor(self):
+        self.assertEqual(self.verdict("An auditor must verify records.", "Records need an auditor's verification."), "supported")
+        self.assertEqual(self.verdict("An auditor can verify records.", "Records need an auditor's verification."), "not_supported")
+        self.assertEqual(self.verdict("An auditor must verify records.", "Records need a manager's verification."), "not_supported")
+
+    def test_passive_quantities_and_conditions(self):
+        reference = "The service retains records for 48 hours after closure."
+        self.assertEqual(self.verdict(reference, "Records are retained by the service for two days after closure."), "supported")
+        self.assertEqual(self.verdict(reference, "Records are retained by the service for three days after closure."), "contradicted")
+        self.assertEqual(self.verdict(reference, "Records are retained by the service for two days."), "not_supported")
+        self.assertEqual(self.verdict(reference, "Records are retained by the service for two days after signup."), "not_supported")
+
+    def test_frequency_and_personal_scope(self):
+        for adverb, period in [("daily", "day"), ("weekly", "week"), ("monthly", "month"), ("annually", "year")]:
+            with self.subTest(adverb=adverb):
+                self.assertEqual(self.verdict(f"Backups run {adverb}.", f"Your backup runs each {period}."), "supported")
+                self.assertEqual(self.verdict(f"Your backup runs {adverb}.", f"Backups run each {period}."), "not_supported")
+        self.assertEqual(self.verdict("Backups run weekly.", "Backups run daily."), "contradicted")
+        self.assertEqual(self.verdict("The monthly report is required.", "The daily report is required."), "uncertain")
+
+    def test_compound_components_and_original_evidence(self):
+        answer = "Backups run daily and are encrypted."
+        for extra, expected in [("", "not_supported"), ("Backups are encrypted.", "supported"),
+                                ("Backups are not encrypted.", "contradicted")]:
+            with self.subTest(extra=extra):
+                reference = f"Backups run daily. {extra}"
+                result = check_answer(reference, answer)[0]
+                self.assertEqual(result["verdict"], expected)
+                self.assertEqual(len(result["components"]), 2)
+                self.assertEqual(result["components"][0]["verdict"], "supported")
+                for component in result["components"]:
+                    for evidence in component["evidence"] or []:
+                        self.assertEqual(evidence["text"], split_claims(reference)[evidence["statement"] - 1])
+        projected = check_answer(answer, "Backups are encrypted.")[0]
+        self.assertEqual(projected["verdict"], "supported")
+        self.assertEqual(projected["evidence"], [{"text": answer, "statement": 1}])
+
+    def test_compound_scopes_do_not_leak(self):
+        cases = [
+            ("Backups run daily and are encrypted if premium is active.", "Backups are encrypted."),
+            ("Managers do not approve invoices and delete records.", "Managers delete records."),
+            ("Managers can only approve and delete records together.", "Managers can delete records."),
+        ]
+        for reference, answer in cases:
+            with self.subTest(reference=reference):
+                self.assertNotEqual(self.verdict(reference, answer), "supported")
+
+    def test_compound_conflicting_reference(self):
+        reference = "Backups run daily and are encrypted. Backups are not encrypted."
+        result = check_answer(reference, "Backups are encrypted.")[0]
+        self.assertEqual(result["verdict"], "uncertain")
+        self.assertEqual(result["reason_code"], "conflicting_reference")
+
+    def test_unsupported_verb_forms_and_modifiers_are_not_erased(self):
+        reference = "Managers approve invoices."
+        for answer in ["Managers approved invoices.", "Managers automatically approve invoices.",
+                       "Managers will approve invoices.", "Managers approve verified invoices."]:
+            with self.subTest(answer=answer):
+                self.assertNotEqual(self.verdict(reference, answer), "supported")
 
     def test_conflicting_reference_even_when_one_match_is_exact(self):
         cases = [
@@ -132,7 +202,7 @@ class CheckerTests(unittest.TestCase):
         result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["summary"],
-                         {"supported": 1, "contradicted": 1, "not_supported": 0, "uncertain": 2})
+                         {"supported": 1, "contradicted": 1, "not_supported": 1, "uncertain": 1})
         strict = subprocess.run(command + ["--fail-on-unsupported"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(strict.returncode, 1)
         result = subprocess.run(command[:-1] + ["missing.txt"], cwd=ROOT, capture_output=True, text=True)

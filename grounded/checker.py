@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 import re
 
+from .language import conjunction_parts, frame_relation, parse_frame
+
 
 STATUSES = ("supported", "contradicted", "not_supported", "uncertain")
 
@@ -46,6 +48,11 @@ def canonicalize(text: str) -> str:
     )
     for pattern, replacement in replacements:
         s = re.sub(pattern, replacement, s)
+    for frequency, unit in {"daily": "day", "weekly": "week", "monthly": "month",
+                            "yearly": "year", "annually": "year"}.items():
+        # Temporal adverbs only; do not rewrite 'a monthly invoice'.
+        s = re.sub(rf"\b{frequency}$", f"every 1 {unit}", s)
+    s = re.sub(r"\b(?:each|every) (day|week|month|year)\b", r"every 1 \1", s)
     # In this customer-support setting 'you' refers to a customer, not an admin.
     s = re.sub(r"^(?:you|customers) may\b", "customer can", s)
     s = re.sub(r"^(?:you|customers)\b", "customer", s)
@@ -118,25 +125,47 @@ def analyze(text: str) -> Statement:
     return Statement(canonical, body, condition, skeleton, tuple(quantities), positive, negated, complex_scope)
 
 
+def _frame(statement: Statement):
+    # Leave unrecognized numeric formats (e.g. 1,000) uninterpreted, rather than
+    # classifying their units as different noun objects.
+    remainder = re.sub(r"<quantity\d+>", "", statement.skeleton)
+    return None if re.search(r"\d", remainder) else parse_frame(statement.skeleton)
+
+
 def compare(claim: Statement, reference: Statement) -> tuple[str, str, str] | None:
     """Return a proof/abstention for aligned statements, else no comparison."""
     if claim.canonical == reference.canonical:
         return "supported", "equivalent_statement", "All words, quantities, and conditions match after documented normalization."
+    claim_frame, reference_frame = _frame(claim), _frame(reference)
+    relation = frame_relation(claim_frame, reference_frame) if claim_frame and reference_frame else None
+    same_roles = bool(claim_frame and reference_frame and claim_frame.roles() == reference_frame.roles())
     if claim.condition != reference.condition:
-        if claim.body == reference.body or claim.skeleton == reference.skeleton:
+        if (claim.body == reference.body or claim.skeleton == reference.skeleton or same_roles
+                or re.sub(r"\balways ", "", claim.body) == reference.body):
             if reference.condition and not claim.condition:
                 return "not_supported", "missing_condition", f"The answer omits the reference condition: {reference.condition}."
-            return "uncertain", "different_conditions", "The statements have different conditions; their scopes cannot be aligned safely."
+            return "not_supported", "different_conditions", "The reference does not establish the answer's changed condition or time origin."
         return None
+    if relation and relation[0] != "supported":
+        if relation[0] == "contradicted" and claim.quantities != reference.quantities:
+            return "uncertain", "complex_negation", "Both negation and quantities differ; a contradiction is not established."
+        return relation
+    if relation and not claim.quantities and not reference.quantities:
+        return relation
+    if (re.sub(r"\band\b", "or", claim.body) == reference.body and " and " in claim.body
+            and " or " in reference.body):
+        return "not_supported", "strengthened_requirement", "The answer replaces alternatives with a combined requirement."
     if claim.positive == reference.positive and claim.negated != reference.negated:
         if claim.quantities != reference.quantities or claim.complex_scope or reference.complex_scope:
             return "uncertain", "complex_negation", "Negation changes, but quantities or logical scope prevent a safe contradiction verdict."
         return "contradicted", "opposite_polarity", "The same statement is explicitly affirmed in one text and negated in the other."
-    if claim.skeleton != reference.skeleton or not claim.quantities:
+    if (claim.skeleton != reference.skeleton and not same_roles) or not claim.quantities:
         return None
     if claim.negated or reference.negated or claim.complex_scope or reference.complex_scope:
         return "uncertain", "complex_quantity_scope", "Quantities differ inside a statement with negation or complex scope."
     if any(c.unit != r.unit for c, r in zip(claim.quantities, reference.quantities)):
+        if any({c.unit, r.unit} == {"business day", "minute"} for c, r in zip(claim.quantities, reference.quantities)):
+            return "not_supported", "calendar_business_days", "A business-day duration does not establish the same calendar-day duration."
         return "uncertain", "incomparable_units", "The units differ (for example calendar days versus business days)."
     if claim.quantities == reference.quantities:
         return "supported", "equivalent_quantities", "The statement and conditions match; its quantities are equivalent after unit conversion."
@@ -158,11 +187,16 @@ def tokens(text: str) -> set[str]:
     return {word[:-1] if len(word) > 3 and word.endswith("s") else word for word in words}
 
 
-def check_answer(reference: str, answer: str) -> list[dict]:
+def _check_simple(reference: str, answer: str) -> list[dict]:
     """Check sentence-like claims. 'uncertain' explicitly means engine abstention."""
-    sentences, claims = split_claims(reference), split_claims(answer)
-    if not sentences or not claims:
+    originals, claims = split_claims(reference), split_claims(answer)
+    if not originals or not claims:
         raise ValueError("Reference and answer must both contain text.")
+    units = []
+    for number, original in enumerate(originals, 1):
+        parts = conjunction_parts(canonicalize(original)) if not original.endswith("?") else [original]
+        units.extend((part, original, number) for part in (parts if len(parts) > 1 else [original]))
+    sentences = [part for part, _, _ in units]
     analyzed = [analyze(sentence) for sentence in sentences]
     results = []
     for claim_text in claims:
@@ -193,10 +227,35 @@ def check_answer(reference: str, answer: str) -> list[dict]:
             if score > 0:
                 verdict, code, reason = "uncertain", "unresolved_wording", "Related evidence was retrieved, but word overlap does not prove or disprove this claim."
                 indices = [i for value, i in ranked[:2] if value > 0]
+                if _frame(claim) and all(_frame(analyzed[i]) and not sentences[i].endswith("?") for i in indices):
+                    verdict, code, reason = "not_supported", "unmentioned_action", "The related statements describe other recognized actions, not this asserted action."
             else:
                 verdict, code, reason = "not_supported", "no_evidence", "No lexical evidence was found in the reference; this is not a claim of real-world falsity."
                 indices = []
-        evidence = [{"text": sentences[i], "statement": i + 1} for i in indices] or None
+        evidence = [{"text": original, "statement": number} for original, number in
+                    dict.fromkeys((units[i][1], units[i][2]) for i in indices)] or None
         results.append({"claim": claim_text, "verdict": verdict, "reason_code": code,
                         "reason": reason, "evidence": evidence})
+    return results
+
+
+def check_answer(reference: str, answer: str) -> list[dict]:
+    """Return parent claims, with component verdicts for simple conjunctions."""
+    claims = split_claims(answer)
+    if not split_claims(reference) or not claims:
+        raise ValueError("Reference and answer must both contain text.")
+    results = []
+    for claim in claims:
+        parts = conjunction_parts(canonicalize(claim)) if not claim.endswith("?") else [claim]
+        if len(parts) == 1:
+            results.extend(_check_simple(reference, claim))
+            continue
+        components = _check_simple(reference, "\n".join(parts))
+        verdict = next((status for status in ("contradicted", "not_supported", "uncertain")
+                        if any(c["verdict"] == status for c in components)), "supported")
+        evidence = [{"text": text, "statement": number} for text, number in dict.fromkeys(
+            (e["text"], e["statement"]) for component in components for e in component["evidence"] or [])] or None
+        results.append({"claim": claim, "verdict": verdict, "reason_code": "compound_claim",
+                        "reason": "Each component must be supported; see the individual component verdicts.",
+                        "evidence": evidence, "components": components})
     return results

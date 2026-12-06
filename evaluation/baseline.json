@@ -1,0 +1,307 @@
+{
+  "cases": {
+    "cases": 32,
+    "correct": 22,
+    "accuracy": 0.6875,
+    "false_supports": 0,
+    "support_precision": 1.0,
+    "support_recall": 0.6666666666666666,
+    "abstention_rate": 0.40625,
+    "confusion_matrix": {
+      "supported": {
+        "supported": 6,
+        "contradicted": 0,
+        "not_supported": 0,
+        "uncertain": 3
+      },
+      "contradicted": {
+        "supported": 0,
+        "contradicted": 8,
+        "not_supported": 0,
+        "uncertain": 0
+      },
+      "not_supported": {
+        "supported": 0,
+        "contradicted": 0,
+        "not_supported": 5,
+        "uncertain": 7
+      },
+      "uncertain": {
+        "supported": 0,
+        "contradicted": 0,
+        "not_supported": 0,
+        "uncertain": 3
+      }
+    },
+    "errors": [
+      {
+        "id": "shipping_calendar_business",
+        "domain": "shipping",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "incomparable_units"
+      },
+      {
+        "id": "shipping_paraphrase",
+        "domain": "shipping",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "subscription_paraphrase",
+        "domain": "subscriptions",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "subscription_extra_clause",
+        "domain": "subscriptions",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "subscription_or_and",
+        "domain": "subscriptions",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "access_role_swap",
+        "domain": "account_access",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "access_paraphrase",
+        "domain": "account_access",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "access_reversal",
+        "domain": "account_access",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "storage_exact_extra",
+        "domain": "storage",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "storage_time_origin",
+        "domain": "storage",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "different_conditions"
+      }
+    ]
+  },
+  "challenge": {
+    "cases": 24,
+    "correct": 1,
+    "accuracy": 0.041666666666666664,
+    "false_supports": 0,
+    "support_precision": null,
+    "support_recall": 0.0,
+    "abstention_rate": 1.0,
+    "confusion_matrix": {
+      "supported": {
+        "supported": 0,
+        "contradicted": 0,
+        "not_supported": 0,
+        "uncertain": 8
+      },
+      "contradicted": {
+        "supported": 0,
+        "contradicted": 0,
+        "not_supported": 0,
+        "uncertain": 3
+      },
+      "not_supported": {
+        "supported": 0,
+        "contradicted": 0,
+        "not_supported": 0,
+        "uncertain": 12
+      },
+      "uncertain": {
+        "supported": 0,
+        "contradicted": 0,
+        "not_supported": 0,
+        "uncertain": 1
+      }
+    },
+    "errors": [
+      {
+        "id": "passive_approval",
+        "domain": "workflow",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "nominal_verification",
+        "domain": "workflow",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "approval_wrong_actor",
+        "domain": "workflow",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "passive_wrong_patient",
+        "domain": "workflow",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "passive_negation",
+        "domain": "workflow",
+        "expected": "contradicted",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "approval_modality",
+        "domain": "workflow",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "weekly_paraphrase",
+        "domain": "maintenance",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "frequency_conflict",
+        "domain": "maintenance",
+        "expected": "contradicted",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "personal_not_universal",
+        "domain": "maintenance",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "extra_modifier",
+        "domain": "workflow",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "compound_supported",
+        "domain": "maintenance",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "compound_unsupported",
+        "domain": "maintenance",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "compound_contradicted",
+        "domain": "maintenance",
+        "expected": "contradicted",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "compound_reference_projection",
+        "domain": "maintenance",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "compound_shared_condition",
+        "domain": "maintenance",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "passive_condition",
+        "domain": "workflow",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "passive_missing_condition",
+        "domain": "workflow",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "unknown_synonym",
+        "domain": "workflow",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "or_not_and",
+        "domain": "workflow",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "passive_quantity",
+        "domain": "retention",
+        "expected": "supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "different_named_actor",
+        "domain": "workflow",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "modified_object",
+        "domain": "workflow",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      },
+      {
+        "id": "different_tense",
+        "domain": "workflow",
+        "expected": "not_supported",
+        "predicted": "uncertain",
+        "reason_code": "unresolved_wording"
+      }
+    ]
+  }
+}

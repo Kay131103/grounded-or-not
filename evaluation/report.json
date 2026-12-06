@@ -1,17 +1,17 @@
 {
   "cases": 32,
-  "correct": 22,
-  "accuracy": 0.6875,
+  "correct": 31,
+  "accuracy": 0.96875,
   "false_supports": 0,
   "support_precision": 1.0,
-  "support_recall": 0.6666666666666666,
-  "abstention_rate": 0.40625,
+  "support_recall": 0.8888888888888888,
+  "abstention_rate": 0.125,
   "confusion_matrix": {
     "supported": {
-      "supported": 6,
+      "supported": 8,
       "contradicted": 0,
       "not_supported": 0,
-      "uncertain": 3
+      "uncertain": 1
     },
     "contradicted": {
       "supported": 0,
@@ -22,8 +22,8 @@
     "not_supported": {
       "supported": 0,
       "contradicted": 0,
-      "not_supported": 5,
-      "uncertain": 7
+      "not_supported": 12,
+      "uncertain": 0
     },
     "uncertain": {
       "supported": 0,
@@ -34,74 +34,11 @@
   },
   "errors": [
     {
-      "id": "shipping_calendar_business",
-      "domain": "shipping",
-      "expected": "not_supported",
-      "predicted": "uncertain",
-      "reason_code": "incomparable_units"
-    },
-    {
       "id": "shipping_paraphrase",
       "domain": "shipping",
       "expected": "supported",
       "predicted": "uncertain",
       "reason_code": "unresolved_wording"
-    },
-    {
-      "id": "subscription_paraphrase",
-      "domain": "subscriptions",
-      "expected": "supported",
-      "predicted": "uncertain",
-      "reason_code": "unresolved_wording"
-    },
-    {
-      "id": "subscription_extra_clause",
-      "domain": "subscriptions",
-      "expected": "not_supported",
-      "predicted": "uncertain",
-      "reason_code": "unresolved_wording"
-    },
-    {
-      "id": "subscription_or_and",
-      "domain": "subscriptions",
-      "expected": "not_supported",
-      "predicted": "uncertain",
-      "reason_code": "unresolved_wording"
-    },
-    {
-      "id": "access_role_swap",
-      "domain": "account_access",
-      "expected": "not_supported",
-      "predicted": "uncertain",
-      "reason_code": "unresolved_wording"
-    },
-    {
-      "id": "access_paraphrase",
-      "domain": "account_access",
-      "expected": "supported",
-      "predicted": "uncertain",
-      "reason_code": "unresolved_wording"
-    },
-    {
-      "id": "access_reversal",
-      "domain": "account_access",
-      "expected": "not_supported",
-      "predicted": "uncertain",
-      "reason_code": "unresolved_wording"
-    },
-    {
-      "id": "storage_exact_extra",
-      "domain": "storage",
-      "expected": "not_supported",
-      "predicted": "uncertain",
-      "reason_code": "unresolved_wording"
-    },
-    {
-      "id": "storage_time_origin",
-      "domain": "storage",
-      "expected": "not_supported",
-      "predicted": "uncertain",
-      "reason_code": "different_conditions"
     }
   ]
 }
