@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
-from .checker import check_answer
+from .checker import STATUSES, check_answer
 
 
 def main() -> int:
@@ -16,7 +16,7 @@ def main() -> int:
     except (OSError, UnicodeError, ValueError) as error:
         parser.exit(2, f"Error: {error}\n")
     counts = {status: sum(r["verdict"] == status for r in results)
-              for status in ("supported", "contradicted", "not_supported")}
+              for status in STATUSES}
     print(json.dumps({"summary": counts, "claims": results}, indent=2, ensure_ascii=True))
     return int(args.fail_on_unsupported and counts["supported"] != len(results))
 

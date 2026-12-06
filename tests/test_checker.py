@@ -5,6 +5,8 @@ import sys
 import unittest
 
 from grounded import check_answer
+from grounded.checker import split_claims
+from grounded.evaluate import evaluate
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,59 +14,111 @@ POLICY = (ROOT / "examples/policy.txt").read_text(encoding="utf-8")
 
 
 class CheckerTests(unittest.TestCase):
+    def verdict(self, reference, answer):
+        return check_answer(reference, answer)[0]["verdict"]
+
     def test_required_examples(self):
-        cases = {
-            "supported": ["supported"] * 3,
-            "unsupported": ["not_supported"] * 2,
-            "mixed": ["supported", "not_supported", "contradicted", "not_supported"],
-        }
+        cases = {"supported": ["supported"] * 3, "unsupported": ["not_supported"] * 2,
+                 "mixed": ["supported", "uncertain", "contradicted", "uncertain"]}
         for name, expected in cases.items():
             with self.subTest(case=name):
-                answer = (ROOT / f"examples/{name}.txt").read_text(encoding="utf-8")
-                results = check_answer(POLICY, answer)
+                results = check_answer(POLICY, (ROOT / f"examples/{name}.txt").read_text(encoding="utf-8"))
                 self.assertEqual([r["verdict"] for r in results], expected)
                 for result in results:
                     for evidence in result["evidence"] or []:
-                        self.assertIn(evidence["text"], POLICY)
-                        self.assertGreater(evidence["statement"], 0)
+                        self.assertEqual(split_claims(POLICY)[evidence["statement"] - 1], evidence["text"])
 
-    def test_adversarial_claims(self):
+    def test_quantity_rules_do_not_depend_on_subject(self):
+        for subject in ["Warranty coverage", "The training session", "Temporary access", "Data retention"]:
+            for value in [1, 3, 17]:
+                with self.subTest(subject=subject, value=value):
+                    reference = f"{subject} lasts {value} days."
+                    self.assertEqual(self.verdict(reference, f"{subject} lasts {value * 24} hours."), "supported")
+                    self.assertEqual(self.verdict(reference, f"{subject} lasts {value + 1} days."), "contradicted")
+
+    def test_units_ranges_and_bounds(self):
         cases = [
-            ("You can return unused items within 60 days of delivery.", "contradicted", "conflicting_value"),
-            ("You can return used items within 30 days of delivery.", "contradicted", "conflicting_condition"),
-            ("You can return items within 30 days of delivery.", "not_supported", "condition_mismatch"),
-            ("You can return unused items within 30 days.", "not_supported", "missing_context"),
-            ("You can return unused items within 20 days of delivery.", "not_supported", "unresolved_scope"),
-            ("Refunds go to store credit.", "contradicted", "conflicting_value"),
-            ("Refunds arrive within 5–7 business days after inspection.", "supported", "matching_fact"),
-            ("Refunds arrive within 5–7 business days.", "not_supported", "condition_mismatch"),
-            ("A receipt and order number is required.", "contradicted", "conflicting_value"),
-            ("Return shipping is free.", "contradicted", "conflicting_value"),
-            ("Clearance items are not returnable.", "supported", "matching_fact"),
-            ("You can return unused items within 30 days of delivery without a receipt.", "not_supported", "uninterpreted_claim"),
-            ("Refunds go to the original payment method and include a bonus.", "not_supported", "uninterpreted_claim"),
-            ("The moon is made of cheese.", "not_supported", "no_evidence"),
+            ("Processing takes 1.5 hours.", "Processing takes 90 minutes.", "supported"),
+            ("Processing takes exactly 2 hours.", "Processing takes 2 hours.", "supported"),
+            ("Processing takes 1-2 hours.", "Processing takes 3-4 hours.", "contradicted"),
+            ("Processing takes 1-3 hours.", "Processing takes 2-4 hours.", "uncertain"),
+            ("Processing takes 2 business days.", "Processing takes 48 hours.", "uncertain"),
+            ("Processing takes 1 month.", "Processing takes 30 days.", "uncertain"),
+            ("Processing finishes within 5 days.", "Processing finishes within 3 days.", "uncertain"),
+            ("Customers can upload 5 files.", "You can upload 3 files.", "uncertain"),
+            ("At most 5 devices are allowed.", "No more than 5 devices are allowed.", "supported"),
         ]
-        for answer, verdict, code in cases:
+        for reference, answer, expected in cases:
             with self.subTest(answer=answer):
-                result = check_answer(POLICY, answer)[0]
-                self.assertEqual((result["verdict"], result["reason_code"]), (verdict, code))
+                self.assertEqual(self.verdict(reference, answer), expected)
 
-    def test_unknown_domain_exact_match_and_abstention(self):
-        reference = "Passwords expire every 90 days."
-        self.assertEqual(check_answer(reference, reference)[0]["verdict"], "supported")
-        result = check_answer(reference, "Passwords expire every 30 days.")[0]
+    def test_negation_requirements_and_permissions(self):
+        cases = [
+            ("Guests can export records.", "Guests cannot export records.", "contradicted"),
+            ("Guests are allowed to export records.", "Guests can export records.", "supported"),
+            ("Customers are required to verify identity.", "You must verify identity.", "supported"),
+            ("Identity verification is mandatory.", "Identity verification is optional.", "contradicted"),
+            ("Subscriptions do not renew automatically.", "Subscriptions renew automatically.", "contradicted"),
+            ("Customers can delete records.", "You must delete records.", "uncertain"),
+            ("All guests can export records.", "Not all guests can export records.", "uncertain"),
+        ]
+        for reference, answer, expected in cases:
+            with self.subTest(answer=answer):
+                self.assertEqual(self.verdict(reference, answer), expected)
+
+    def test_conditions_and_time_origins_are_preserved(self):
+        for suffix in ["if identity is verified", "unless an invoice is overdue",
+                       "after approval", "before renewal", "only when logged in"]:
+            reference = f"Customers can close accounts {suffix}."
+            with self.subTest(condition=suffix):
+                self.assertEqual(self.verdict(reference, f"You can close accounts {suffix}."), "supported")
+                result = check_answer(reference, "You can close accounts.")[0]
+                self.assertEqual((result["verdict"], result["reason_code"]), ("not_supported", "missing_condition"))
+        self.assertEqual(self.verdict("Access expires 7 days after signup.",
+                                      "Access expires 7 days after cancellation."), "uncertain")
+
+    def test_overlap_and_word_order_are_not_proof(self):
+        for reference, answer in [
+            ("Admins approve customers.", "Customers approve admins."),
+            ("Admins can delete records.", "Customers can delete records."),
+            ("A receipt or order number is required.", "A receipt and order number is required."),
+            ("Customers can cancel online.", "Customers can cancel online and get a bonus."),
+            ("Customers can return unused items.", "Customers can return items."),
+        ]:
+            with self.subTest(answer=answer):
+                self.assertEqual(self.verdict(reference, answer), "uncertain")
+
+    def test_conflicting_reference_even_when_one_match_is_exact(self):
+        cases = [
+            ("Guests can export records. Guests cannot export records.", "Guests can export records."),
+            ("Sessions last 2 hours. Sessions last 3 hours.", "Sessions last 2 hours."),
+        ]
+        for reference, answer in cases:
+            result = check_answer(reference, answer)[0]
+            self.assertEqual(result["reason_code"], "conflicting_reference")
+            self.assertEqual(len(result["evidence"]), 2)
+
+    def test_different_conditional_scopes_can_coexist(self):
+        reference = "Shipping is free if the basket exceeds 50 dollars. Shipping is not free if the basket is below 50 dollars."
+        self.assertEqual(self.verdict(reference, "Shipping is free if the basket exceeds 50 dollars."), "supported")
+
+    def test_unknown_domain_and_no_evidence(self):
+        self.assertEqual(self.verdict("Helium is an element.", "Helium is an element."), "supported")
+        result = check_answer("Helium is an element.", "Gift wrapping is available.")[0]
         self.assertEqual(result["verdict"], "not_supported")
+        self.assertIsNone(result["evidence"])
 
-    def test_conflicting_reference_abstains_even_on_exact_match(self):
-        reference = "Clearance items can be returned. Clearance items cannot be returned."
-        result = check_answer(reference, "Clearance items can be returned.")[0]
-        self.assertEqual(result["reason_code"], "ambiguous_reference")
-        self.assertEqual(len(result["evidence"]), 2)
+    def test_question_is_not_an_assertion(self):
+        self.assertEqual(self.verdict("Shipping is free.", "Shipping is free?"), "uncertain")
+        self.assertEqual(self.verdict("Shipping is free?", "Shipping is free."), "uncertain")
 
-    def test_bullets_sentences_and_semicolons(self):
-        answer = "- A receipt or order number is required.; Clearance items cannot be returned.\n2. Gift wrapping is available."
-        self.assertEqual(len(check_answer(POLICY, answer)), 3)
+    def test_thousands_separators_are_not_partially_parsed(self):
+        self.assertEqual(self.verdict("Retention lasts 1,000 days.", "Retention lasts 1,000 hours."), "uncertain")
+
+    def test_splitter_preserves_decimals_and_conjunctions(self):
+        answer = "- Storage includes 1.5 GB.; Backups run daily and are encrypted.\n2. Support is available."
+        self.assertEqual(len(split_claims(answer)), 3)
+        self.assertIn("1.5", split_claims(answer)[0])
 
     def test_empty_input(self):
         for reference, answer in [("", "hello"), (POLICY, "  "), ("- ", "hello"), (POLICY, "- ")]:
@@ -72,22 +126,42 @@ class CheckerTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check_answer(reference, answer)
 
-    def test_cli_json_and_exit_status(self):
+    def test_cli_json_exit_codes_and_errors(self):
         command = [sys.executable, "-m", "grounded", "--reference", "examples/policy.txt",
                    "--answer", "examples/mixed.txt"]
         result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["summary"],
-                         {"supported": 1, "contradicted": 1, "not_supported": 2})
+                         {"supported": 1, "contradicted": 1, "not_supported": 0, "uncertain": 2})
         strict = subprocess.run(command + ["--fail-on-unsupported"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(strict.returncode, 1)
-
-    def test_cli_missing_file_is_clean_error(self):
-        result = subprocess.run([sys.executable, "-m", "grounded", "--reference", "missing.txt",
-                                 "--answer", "examples/mixed.txt"], cwd=ROOT, capture_output=True, text=True)
+        result = subprocess.run(command[:-1] + ["missing.txt"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(result.returncode, 2)
         self.assertIn("Error:", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
+
+    def test_evaluation_counts_wrong_support_and_abstention(self):
+        # Deliberately mismatched gold labels verify that evaluation exposes errors.
+        cases = [
+            {"id": "a", "domain": "test", "reference": "Shipping is free.",
+             "answer": "Shipping is free.", "expected": "not_supported"},
+            {"id": "b", "domain": "test", "reference": "Shipping is free.",
+             "answer": "Shipping costs nothing.", "expected": "supported"},
+        ]
+        report = evaluate(cases)
+        self.assertEqual(report["false_supports"], 1)
+        self.assertEqual(report["correct"], 0)
+        self.assertEqual(report["abstention_rate"], 0.5)
+        self.assertEqual(len(report["errors"]), 2)
+
+    def test_evaluation_fixture_is_valid_and_has_multiple_domains(self):
+        cases = json.loads((ROOT / "evaluation/cases.json").read_text(encoding="utf-8"))
+        self.assertEqual(len({c["id"] for c in cases}), len(cases))
+        self.assertGreaterEqual(len({c["domain"] for c in cases}), 4)
+        report = evaluate(cases)
+        self.assertEqual(report["cases"], len(cases))
+        # No accuracy threshold: the evaluation must retain and report limitations.
+        self.assertEqual(report["correct"] + len(report["errors"]), len(cases))
 
 
 if __name__ == "__main__":
