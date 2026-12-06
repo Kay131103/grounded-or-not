@@ -120,9 +120,25 @@ class CheckerTests(unittest.TestCase):
             ("Processing takes 1-3 hours.", "Processing takes 2-4 hours.", "uncertain"),
             ("Processing takes 2 business days.", "Processing takes 48 hours.", "not_supported"),
             ("Processing takes 1 month.", "Processing takes 30 days.", "uncertain"),
-            ("Processing finishes within 5 days.", "Processing finishes within 3 days.", "uncertain"),
+            ("Processing finishes within 5 days.", "Processing finishes within 3 days.", "not_supported"),
             ("Customers can upload 5 files.", "You can upload 3 files.", "uncertain"),
             ("At most 5 devices are allowed.", "No more than 5 devices are allowed.", "supported"),
+        ]
+        for reference, answer, expected in cases:
+            with self.subTest(answer=answer):
+                self.assertEqual(self.verdict(reference, answer), expected)
+
+    def test_time_unit_conversion_and_window_direction(self):
+        cases = [
+            ("Access expires within 1 year.", "Access expires within 12 months.", "supported"),
+            ("Access expires within 12 months.", "Access expires within 1 year.", "supported"),
+            ("Access expires within 1 year.", "Access expires within 11 months.", "not_supported"),
+            ("Processing finishes within 30 days.", "Processing finishes within 90 days.", "supported"),
+            ("Processing finishes within 90 days.", "Processing finishes within 30 days.", "not_supported"),
+            ("At most 3 devices are allowed.", "At most 5 devices are allowed.", "supported"),
+            ("At most 5 devices are allowed.", "At most 3 devices are allowed.", "not_supported"),
+            ("Backups run weekly.", "Backups run every 168 hours.", "supported"),
+            ("Processing takes 2 business days.", "Processing takes 2 days.", "not_supported"),
         ]
         for reference, answer, expected in cases:
             with self.subTest(answer=answer):

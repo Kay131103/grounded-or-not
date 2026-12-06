@@ -125,8 +125,14 @@ Retrieve related evidence by word overlap, then abstain
    support a corresponding `your` instance; the reverse generalization is rejected.
    Unrecognized syntax falls back to literal alignment or abstention.
 4. **Quantities.** Compare exact values and ranges using `Decimal`. Convert fixed
-   minutes/hours/days/weeks; keep business days, months, years, and storage units
-   separate. `48 hours` equals `2 days`. `3–5 minutes` conflicts with `8–10 minutes`.
+   minutes/hours/days/weeks/months/years: `48 hours` equals `2 days`, and `12 months`
+   equals `1 year` (a fixed 365/12-day month; near-boundary pairs such as `1 month`
+   versus `30 days` abstain instead of contradicting). Keep business days and
+   storage units separate: their calendar mapping is not exact.
+   `3–5 minutes` conflicts with `8–10 minutes`. Two upper-bounded windows
+   (`within`/`at most`) follow entailment direction: a stricter reference window
+   supports a weaker answer window (`within 30 days` entails `within 90 days`),
+   while a stricter answer window is unsupported rather than presumed false.
    Overlapping bounds and differing quantities in permissions/obligations yield
    uncertainty rather than a guessed contradiction.
    Countable items such as people, photographs, questions, and attachments are
@@ -213,7 +219,8 @@ set used for tuning, **not independent validation**. The older evaluations remai
   can confuse splitting; there is no pronoun or table interpretation.
 - Quantities are treated as exact unless a recognized bound/range says otherwise.
   Natural-language approximations, calendars, exchange rates, and thousands separators
-  are not interpreted. Fixed-day conversion assumes a duration of 24 hours.
+  are not interpreted. Fixed-day conversion assumes a duration of 24 hours, and
+  months use a fixed 365/12-day convention; real calendar months vary.
 - Negation support is limited. Complex scope, verb inflection, and implicit
   contradictions can be missed. Differing categorical values are not automatically
   considered mutually exclusive.

@@ -91,6 +91,7 @@ class Quantity:
     high: Decimal | None
     unit: str
     bound: str
+    source_unit: str = ""
 
 
 @dataclass(frozen=True)
@@ -115,9 +116,13 @@ def analyze(text: str) -> Statement:
         unit = match["unit"].removesuffix("s")
         if unit == "people":
             unit = "person"
+        # Fixed conversions: 1 week = 7 days, 1 month = 365/12 days, and
+        # 1 year = 365 days, so 12 months equal exactly 1 year. Real months
+        # vary; near-boundary comparisons still abstain rather than guess.
         factor = {"minute": Decimal(1), "hour": Decimal(60),
-                  "day": Decimal(1440), "week": Decimal(10080)}.get(unit, Decimal(1))
-        if unit in {"minute", "hour", "day", "week"}:
+                  "day": Decimal(1440), "week": Decimal(10080),
+                  "month": Decimal(43800), "year": Decimal(525600)}.get(unit, Decimal(1))
+        if unit in {"minute", "hour", "day", "week", "month", "year"}:
             unit = "minute"
         lo = Decimal(match["low"]) * factor
         hi = Decimal(match["high"]) * factor if match["high"] else lo
@@ -128,7 +133,7 @@ def analyze(text: str) -> Statement:
             lo = Decimal(0)
         elif bound == "at_least":
             hi = None
-        quantities.append(Quantity(lo, hi, unit, bound))
+        quantities.append(Quantity(lo, hi, unit, bound, match["unit"].removesuffix("s")))
         return f"<quantity{len(quantities)}>"
 
     skeleton = QUANTITY.sub(quantity, body)
@@ -137,6 +142,13 @@ def analyze(text: str) -> Statement:
     negated = bool(re.search(r"\bnot\b", skeleton))
     complex_scope = bool(re.search(r"\b(?:and|or|either|neither|never|always|only|all|some)\b", body))
     return Statement(canonical, body, condition, skeleton, tuple(quantities), positive, negated, complex_scope)
+
+
+def _same_values(a: tuple[Quantity, ...], b: tuple[Quantity, ...]) -> bool:
+    """Compare quantities by value, ignoring the source unit of a conversion."""
+    left = [(q.low, q.high, q.unit, q.bound) for q in a]
+    right = [(q.low, q.high, q.unit, q.bound) for q in b]
+    return left == right
 
 
 def _frame(statement: Statement):
@@ -165,11 +177,11 @@ def compare(claim: Statement, reference: Statement) -> tuple[str, str, str] | No
     claim_rate = re.search(r"\bper ([a-z-]+)$", claim.skeleton)
     reference_rate = re.search(r"\bper ([a-z-]+)$", reference.skeleton)
     if (claim_rate and reference_rate and claim_rate[1] != reference_rate[1]
-            and claim.quantities == reference.quantities and claim.quantities
+            and _same_values(claim.quantities, reference.quantities) and claim.quantities
             and claim.skeleton[:claim_rate.start()] == reference.skeleton[:reference_rate.start()]):
         return "not_supported", "changed_rate_basis", "The amount matches, but the answer changes what that amount is charged per."
     if relation and relation[0] != "supported":
-        if relation[0] == "contradicted" and claim.quantities != reference.quantities:
+        if relation[0] == "contradicted" and not _same_values(claim.quantities, reference.quantities):
             return "uncertain", "complex_negation", "Both negation and quantities differ; a contradiction is not established."
         return relation
     if relation and not claim.quantities and not reference.quantities:
@@ -178,7 +190,7 @@ def compare(claim: Statement, reference: Statement) -> tuple[str, str, str] | No
             and " or " in reference.body):
         return "not_supported", "strengthened_requirement", "The answer replaces alternatives with a combined requirement."
     if claim.positive == reference.positive and claim.negated != reference.negated:
-        if claim.quantities != reference.quantities or claim.complex_scope or reference.complex_scope:
+        if not _same_values(claim.quantities, reference.quantities) or claim.complex_scope or reference.complex_scope:
             return "uncertain", "complex_negation", "Negation changes, but quantities or logical scope prevent a safe contradiction verdict."
         return "contradicted", "opposite_polarity", "The same statement is explicitly affirmed in one text and negated in the other."
     if (claim.skeleton != reference.skeleton and not same_roles) or not claim.quantities:
@@ -189,7 +201,7 @@ def compare(claim: Statement, reference: Statement) -> tuple[str, str, str] | No
         if any({c.unit, r.unit} == {"business day", "minute"} for c, r in zip(claim.quantities, reference.quantities)):
             return "not_supported", "calendar_business_days", "A business-day duration does not establish the same calendar-day duration."
         return "uncertain", "incomparable_units", "The units differ (for example calendar days versus business days)."
-    if claim.quantities == reference.quantities:
+    if _same_values(claim.quantities, reference.quantities):
         return "supported", "equivalent_quantities", "The statement and conditions match; its quantities are equivalent after unit conversion."
     if re.search(r"\b(?:can|may|must|should)\b", claim.body):
         # In policy prose, 'Each <recipient> may ... N <countable items>' is
@@ -203,9 +215,27 @@ def compare(claim: Statement, reference: Statement) -> tuple[str, str, str] | No
                 and claim.quantities[0].low > reference.quantities[0].high):
             return "contradicted", "exceeded_allowance", "The claim exceeds the policy's per-recipient item allowance."
         return "uncertain", "modal_quantity", "Different quantities in a permission or obligation are not automatically incompatible."
-    disjoint = any((c.high is not None and c.high < r.low) or
-                   (r.high is not None and r.high < c.low)
-                   for c, r in zip(claim.quantities, reference.quantities))
+    # Direction of upper-bounded windows: a stricter reference bound entails a
+    # weaker answer bound, while a stricter answer bound is not established.
+    # ('within' and 'at_most' both carry an implicit lower bound of zero, so
+    # their windows always overlap and can never be disjoint.)
+    if (len(claim.quantities) == len(reference.quantities) and claim.quantities
+            and all(c.bound in {"within", "at_most"} and r.bound in {"within", "at_most"}
+                    for c, r in zip(claim.quantities, reference.quantities))):
+        if all(r.high <= c.high for c, r in zip(claim.quantities, reference.quantities)):
+            return "supported", "entailed_bound", "The reference's upper bound is stricter, so it entails the answer's."
+        if all(c.high < r.high for c, r in zip(claim.quantities, reference.quantities)):
+            return "not_supported", "narrower_bound", "The answer's upper bound is stricter than the reference's; the reference does not establish it."
+    def _disjoint(claim_quantity: Quantity, reference_quantity: Quantity) -> bool:
+        # Cross-unit conversions use approximate factors (a fixed 365/12-day
+        # month, for example). Require a 3% margin before calling such
+        # quantities non-overlapping, so '1 month' versus '30 days' abstains
+        # instead of producing a false contradiction.
+        margin = Decimal("0.97") if claim_quantity.source_unit != reference_quantity.source_unit else Decimal(1)
+        return ((claim_quantity.high is not None and claim_quantity.high < reference_quantity.low * margin) or
+                (reference_quantity.high is not None and reference_quantity.high < claim_quantity.low * margin))
+
+    disjoint = any(_disjoint(c, r) for c, r in zip(claim.quantities, reference.quantities))
     if disjoint:
         return "contradicted", "incompatible_quantity", "The aligned statements give non-overlapping quantities."
     return "uncertain", "overlapping_bounds", "The numerical bounds overlap; whether one entails the other depends on the meaning of the rule."
